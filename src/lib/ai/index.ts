@@ -19,7 +19,9 @@ export {
   type RecommendationsResult,
 } from "./recommendations.ts";
 export {
+  buildRecipeEmbeddingText,
   formatPgVector,
+  generateAndStoreRecipeEmbedding,
   semanticSearchRecipes,
   type AiRecipeSupabaseClient,
   type SemanticSearchParams,

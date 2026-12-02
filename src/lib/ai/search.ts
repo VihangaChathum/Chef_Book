@@ -1,10 +1,14 @@
 import { AuthAppError, mapSupabaseAuthError } from "../auth/errors.ts";
+import { requireOwnership } from "../auth/guards.ts";
 import type {
   RecipeDifficulty,
   RecipeMatchRow,
   RecipeRow,
 } from "../../types/database.ts";
 import { createAiProvider, type AiProviderClient } from "./provider.ts";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface SemanticSearchParams {
   query: string;
@@ -48,6 +52,13 @@ export interface AiRecipeSupabaseClient {
         error: { message?: string; code?: string; status?: number } | null;
       }>;
     };
+    update: (values: Record<string, unknown>) => {
+      eq: (col: string, val: string) => {
+        eq: (col: string, val: string) => PromiseLike<{
+          error: { message?: string; code?: string; status?: number } | null;
+        }>;
+      };
+    };
   };
   rpc: (
     fn: "match_recipes",
@@ -65,10 +76,84 @@ export interface AiRecipeSupabaseClient {
   }>;
 }
 
+/**
+ * Serializes only non-PII culinary recipe fields for embedding generation.
+ */
+export function buildRecipeEmbeddingText(recipe: {
+  title: string;
+  description?: string | null;
+  category?: string;
+  ingredients?: unknown;
+}): string {
+  const parts = [
+    `Title: ${recipe.title}`,
+    recipe.category ? `Category: ${recipe.category}` : "",
+    recipe.description ? `Description: ${recipe.description}` : "",
+  ];
+
+  if (Array.isArray(recipe.ingredients) && recipe.ingredients.length > 0) {
+    const ingText = recipe.ingredients
+      .map((item) => (typeof item === "string" ? item : JSON.stringify(item)))
+      .join(", ");
+    parts.push(`Ingredients: ${ingText}`);
+  }
+
+  return parts.filter(Boolean).join("\n");
+}
+
 export function formatPgVector(vector: number[]): string {
   return `[${vector.join(",")}]`;
 }
 
+/**
+ * Generates and stores a pgvector embedding for a recipe owned by the user.
+ */
+export async function generateAndStoreRecipeEmbedding(
+  supabase: AiRecipeSupabaseClient,
+  recipeId: string,
+  authenticatedUserId: string,
+  provider: AiProviderClient = createAiProvider(),
+): Promise<{ recipeId: string; dimensions: number }> {
+  if (!UUID_REGEX.test(recipeId)) {
+    throw new AuthAppError("Invalid recipe ID.", 400, "BAD_REQUEST");
+  }
+
+  const { data: recipe, error: fetchError } = await supabase
+    .from("recipes")
+    .select("id, author_id, title, description, category, ingredients")
+    .eq("id", recipeId)
+    .maybeSingle();
+
+  if (fetchError) throw mapSupabaseAuthError(fetchError);
+  if (!recipe) throw new AuthAppError("Recipe not found.", 404, "NOT_FOUND");
+
+  requireOwnership(String(recipe.author_id), authenticatedUserId);
+
+  const text = buildRecipeEmbeddingText({
+    title: String(recipe.title),
+    description: (recipe.description as string | null) ?? null,
+    category: (recipe.category as string) ?? undefined,
+    ingredients: recipe.ingredients,
+  });
+
+  const vector = await provider.embedText(text);
+
+  const { error: updateError } = await supabase
+    .from("recipes")
+    .update({ embedding: formatPgVector(vector) })
+    .eq("id", recipeId)
+    .eq("author_id", authenticatedUserId);
+
+  if (updateError) throw mapSupabaseAuthError(updateError);
+
+  return { recipeId, dimensions: vector.length };
+}
+
+/**
+ * Performs natural-language semantic recipe search via pgvector, combining
+ * category, difficulty, and maxPrepTime filters. Falls back transparently to
+ * keyword filtering when the AI provider is not configured or unreachable.
+ */
 export async function semanticSearchRecipes(
   supabase: AiRecipeSupabaseClient,
   params: SemanticSearchParams,
@@ -107,6 +192,7 @@ export async function semanticSearchRecipes(
       if (err instanceof AuthAppError && err.code !== "SERVICE_UNAVAILABLE") {
         throw err;
       }
+      // Fall through to keyword fallback when embedding service is unreachable.
     }
   }
 

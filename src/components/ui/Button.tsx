@@ -9,6 +9,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  isLoading?: boolean;
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -28,14 +29,13 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: "h-12 px-7 text-base font-semibold rounded-full",
 };
 
-/**
- * Reusable action button following the Chef_Book design system.
- */
 export function Button({
   children,
   variant = "primary",
   size = "md",
   fullWidth = false,
+  isLoading = false,
+  disabled,
   className,
   type = "button",
   ...props
@@ -43,6 +43,8 @@ export function Button({
   return (
     <button
       type={type}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       className={cn(
         "inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 cursor-pointer",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-cream",
@@ -54,6 +56,12 @@ export function Button({
       )}
       {...props}
     >
+      {isLoading && (
+        <span
+          aria-hidden="true"
+          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+        />
+      )}
       {children}
     </button>
   );

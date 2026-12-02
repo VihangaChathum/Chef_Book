@@ -15,9 +15,12 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   amber: "bg-amber-soft text-espresso border-amber/25",
 };
 
+<<<<<<< HEAD
 /**
  * Compact pill badge for recipe categories, tags, and difficulty labels.
  */
+=======
+>>>>>>> frontend/auth
 export function Badge({
   children,
   tone = "neutral",

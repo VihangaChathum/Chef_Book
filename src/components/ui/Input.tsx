@@ -9,9 +9,6 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   rightElement?: ReactNode;
 }
 
-/**
- * Reusable form input with optional label, hint, error state, and icon slots.
- */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     label,
@@ -50,11 +47,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           ref={ref}
           id={inputId}
           className={cn(
-            "h-11 w-full rounded-full border border-sand bg-surface px-4 text-sm text-espresso placeholder:text-stone",
+            "h-11 w-full rounded-xl border border-sand bg-surface px-4 text-sm text-espresso placeholder:text-stone",
             "transition-colors duration-150 focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20",
             "disabled:cursor-not-allowed disabled:bg-cream-dark/50 disabled:opacity-70",
             Boolean(leftIcon) && "pl-10",
-            Boolean(rightElement) && "pr-12",
+            Boolean(rightElement) && "pr-16",
             error && "border-danger focus:border-danger focus:ring-danger/20",
             className,
           )}
@@ -68,7 +65,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
       </div>
       {error ? (
-        <p className="text-xs font-medium text-danger">{error}</p>
+        <p role="alert" className="text-xs font-medium text-danger">
+          {error}
+        </p>
       ) : hint ? (
         <p className="text-xs text-stone">{hint}</p>
       ) : null}

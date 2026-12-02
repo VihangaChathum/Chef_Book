@@ -2,20 +2,23 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { NAV_LINKS, SITE_CONFIG } from "@/lib/constants";
+import { usePathname } from "next/navigation";
 import { Button, Container } from "@/components/ui";
+import { cn } from "@/lib/cn";
 
-/**
- * Sticky responsive navigation bar with mobile drawer support.
- */
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Profile", href: "/profile" },
+];
+
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand/80 bg-cream/90 backdrop-blur-md">
       <Container>
         <div className="flex h-16 items-center justify-between gap-4">
-          {/* Brand Logo */}
           <Link
             href="/"
             className="flex items-center gap-2.5 text-espresso transition-opacity hover:opacity-85"
@@ -37,37 +40,41 @@ export function Navbar() {
               </svg>
             </span>
             <span className="font-display text-xl font-bold tracking-tight">
-              {SITE_CONFIG.name}
+              Chef_Book
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
             className="hidden items-center gap-8 md:flex"
           >
             {NAV_LINKS.map((item) => (
               <Link
-                key={item.label}
+                key={item.href}
                 href={item.href}
-                className="text-sm font-medium text-charcoal transition-colors hover:text-terracotta"
+                className={cn(
+                  "text-sm font-medium transition-colors hover:text-terracotta",
+                  pathname === item.href ? "text-terracotta" : "text-charcoal",
+                )}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
 
-          {/* Desktop Actions (UI placeholders for upcoming auth/CRUD phases) */}
           <div className="hidden items-center gap-2.5 md:flex">
-            <Button variant="ghost" size="sm">
-              Log in
-            </Button>
-            <Button variant="primary" size="sm">
-              Share Recipe
-            </Button>
+            <Link href="/login">
+              <Button variant="ghost" size="sm">
+                Log in
+              </Button>
+            </Link>
+            <Link href="/register">
+              <Button variant="primary" size="sm">
+                Create Account
+              </Button>
+            </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -102,7 +109,6 @@ export function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Dropdown Panel */}
         {mobileMenuOpen && (
           <div
             id="mobile-navigation"
@@ -114,7 +120,7 @@ export function Navbar() {
             >
               {NAV_LINKS.map((item) => (
                 <Link
-                  key={item.label}
+                  key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-xl px-3 py-2.5 text-sm font-medium text-charcoal transition-colors hover:bg-cream-dark hover:text-espresso"
@@ -124,12 +130,24 @@ export function Navbar() {
               ))}
             </nav>
             <div className="mt-4 flex flex-col gap-2 border-t border-sand/70 pt-4 sm:flex-row">
-              <Button variant="outline" size="md" fullWidth>
-                Log in
-              </Button>
-              <Button variant="primary" size="md" fullWidth>
-                Share Recipe
-              </Button>
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full"
+              >
+                <Button variant="outline" size="md" fullWidth>
+                  Log in
+                </Button>
+              </Link>
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full"
+              >
+                <Button variant="primary" size="md" fullWidth>
+                  Create Account
+                </Button>
+              </Link>
             </div>
           </div>
         )}

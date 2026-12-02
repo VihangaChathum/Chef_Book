@@ -5,7 +5,3 @@ const config = {
 };
 
 export default config;
-<<<<<<< HEAD
-=======
-
->>>>>>> frontend/auth

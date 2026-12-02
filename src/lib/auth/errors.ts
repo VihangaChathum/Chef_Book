@@ -5,6 +5,7 @@ export type AuthErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "CONFLICT"
+  | "EMAIL_NOT_CONFIRMED"
   | "SERVICE_UNAVAILABLE"
   | "INTERNAL_ERROR";
 
@@ -37,12 +38,44 @@ export function mapSupabaseAuthError(error: SupabaseLikeError): AuthAppError {
     code === "session_expired" ||
     code === "refresh_token_not_found" ||
     message.includes("jwt expired") ||
-    message.includes("session missing")
+    message.includes("session missing") ||
+    message.includes("refresh token not found") ||
+    message.includes("invalid refresh token")
   ) {
     return new AuthAppError(
       "Your session has expired or is invalid. Please log in again.",
       401,
       "SESSION_EXPIRED",
+    );
+  }
+
+  if (
+    message.includes("invalid login credentials") ||
+    code === "invalid_credentials"
+  ) {
+    return new AuthAppError("Invalid email or password.", 401, "UNAUTHORIZED");
+  }
+
+  if (
+    message.includes("email not confirmed") ||
+    code === "email_not_confirmed"
+  ) {
+    return new AuthAppError(
+      "Please confirm your email address before logging in.",
+      403,
+      "EMAIL_NOT_CONFIRMED",
+    );
+  }
+
+  if (
+    message.includes("user already registered") ||
+    code === "user_already_exists" ||
+    code === "23505"
+  ) {
+    return new AuthAppError(
+      "A record with these unique details already exists.",
+      409,
+      "CONFLICT",
     );
   }
 
@@ -59,9 +92,8 @@ export function mapSupabaseAuthError(error: SupabaseLikeError): AuthAppError {
   }
 
   return new AuthAppError(
-    "Database or service error.",
+    "Database or authentication service error.",
     error.status && error.status >= 400 && error.status < 500 ? error.status : 500,
     "INTERNAL_ERROR",
   );
 }
-

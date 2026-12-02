@@ -18,7 +18,7 @@ export function authErrorResponse(error: unknown) {
   }
 
   return NextResponse.json(
-    { error: "Unexpected server error.", code: "INTERNAL_ERROR" },
+    { error: "Unexpected authentication error.", code: "INTERNAL_ERROR" },
     { status: 500 },
   );
 }

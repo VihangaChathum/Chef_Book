@@ -1,0 +1,189 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Alert, Button, Input } from "@/components/ui";
+
+interface RegisterFieldErrors {
+  username?: string;
+  fullName?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+}
+
+export function RegisterForm() {
+  const router = useRouter();
+
+  const [username, setUsername] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  function validateForm(): boolean {
+    const errors: RegisterFieldErrors = {};
+    const trimmedUsername = username.trim();
+    const trimmedEmail = email.trim();
+
+    if (!/^[a-zA-Z0-9_]{3,30}$/.test(trimmedUsername)) {
+      errors.username =
+        "Username must be 3-30 characters (letters, numbers, and underscores only).";
+    }
+    if (fullName.trim().length > 100) {
+      errors.fullName = "Full name must be 100 characters or fewer.";
+    }
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errors.email = "Please enter a valid email address.";
+    }
+    if (password.length < 8) {
+      errors.password = "Password must be at least 8 characters long.";
+    }
+    if (confirmPassword !== password) {
+      errors.confirmPassword = "Passwords do not match.";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setServerError(null);
+    setSuccessMessage(null);
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username.trim(),
+          fullName: fullName.trim() || null,
+          email: email.trim(),
+          password,
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        error?: string;
+        requiresEmailConfirmation?: boolean;
+      };
+
+      if (!response.ok) {
+        setServerError(
+          payload.error ?? "Unable to create your account. Please try again.",
+        );
+        return;
+      }
+
+      if (payload.requiresEmailConfirmation) {
+        setSuccessMessage(
+          "Account created! Please check your email inbox to confirm your address before logging in.",
+        );
+        return;
+      }
+
+      setSuccessMessage("Welcome to Chef_Book! Redirecting to your profile...");
+      router.push("/profile");
+      router.refresh();
+    } catch {
+      setServerError(
+        "Network error while creating your account. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {serverError && <Alert tone="error">{serverError}</Alert>}
+      {successMessage && <Alert tone="success">{successMessage}</Alert>}
+
+      <Input
+        name="username"
+        type="text"
+        label="Username"
+        placeholder="chef_maya"
+        hint="3-30 characters: letters, numbers, and underscores."
+        autoComplete="username"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        error={fieldErrors.username}
+        disabled={isSubmitting}
+        required
+      />
+
+      <Input
+        name="fullName"
+        type="text"
+        label="Full name (optional)"
+        placeholder="Maya Lin"
+        autoComplete="name"
+        value={fullName}
+        onChange={(e) => setFullName(e.target.value)}
+        error={fieldErrors.fullName}
+        disabled={isSubmitting}
+      />
+
+      <Input
+        name="email"
+        type="email"
+        label="Email address"
+        placeholder="chef@example.com"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        error={fieldErrors.email}
+        disabled={isSubmitting}
+        required
+      />
+
+      <Input
+        name="password"
+        type="password"
+        label="Password"
+        placeholder="At least 8 characters"
+        autoComplete="new-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        error={fieldErrors.password}
+        disabled={isSubmitting}
+        required
+      />
+
+      <Input
+        name="confirmPassword"
+        type="password"
+        label="Confirm password"
+        placeholder="Re-enter your password"
+        autoComplete="new-password"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+        error={fieldErrors.confirmPassword}
+        disabled={isSubmitting}
+        required
+      />
+
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        fullWidth
+        isLoading={isSubmitting}
+        className="mt-2"
+      >
+        {isSubmitting ? "Creating account..." : "Create Chef_Book Account"}
+      </Button>
+    </form>
+  );
+}

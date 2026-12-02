@@ -1,0 +1,340 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Alert, Badge, Button, Card, CardContent, Container } from "@/components/ui";
+import { RECIPE_CATEGORIES } from "@/lib/recipes/validation";
+import type { RecipeDifficulty, RecipeWithAuthor } from "@/types/database";
+
+export interface RecipeDetailViewProps {
+  recipeId: string;
+}
+
+const DIFFICULTY_TONE: Record<RecipeDifficulty, "sage" | "amber" | "terracotta"> = {
+  easy: "sage",
+  medium: "amber",
+  hard: "terracotta",
+};
+
+function getCategoryLabel(slug: string): string {
+  return (
+    RECIPE_CATEGORIES.find((c) => c.value === slug)?.label ??
+    slug.replace(/-/g, " ")
+  );
+}
+
+function formatItem(item: unknown): string {
+  if (typeof item === "string") return item;
+  if (item && typeof item === "object") {
+    const obj = item as Record<string, unknown>;
+    if (typeof obj.text === "string") return obj.text;
+    const parts = [obj.amount, obj.unit, obj.name].filter(Boolean);
+    if (parts.length > 0) return parts.join(" ");
+  }
+  return String(item);
+}
+
+export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
+  const router = useRouter();
+  const [recipe, setRecipe] = useState<RecipeWithAuthor | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      setIsLoading(true);
+      setErrorMessage(null);
+      try {
+        const [recipeRes, meRes] = await Promise.all([
+          fetch(`/api/recipes/${recipeId}`, { cache: "no-store" }),
+          fetch("/api/auth/me", { cache: "no-store" }).catch(() => null),
+        ]);
+
+        const recipePayload = (await recipeRes.json()) as {
+          recipe?: RecipeWithAuthor;
+          error?: string;
+        };
+
+        if (!recipeRes.ok || !recipePayload.recipe) {
+          if (active) {
+            setErrorMessage(recipePayload.error ?? "Recipe not found.");
+          }
+          return;
+        }
+
+        let userId: string | null = null;
+        if (meRes && meRes.ok) {
+          const mePayload = (await meRes.json()) as { user?: { id: string } };
+          userId = mePayload.user?.id ?? null;
+        }
+
+        if (active) {
+          setRecipe(recipePayload.recipe);
+          setCurrentUserId(userId);
+        }
+      } catch {
+        if (active) {
+          setErrorMessage("Network error while loading recipe details.");
+        }
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, [recipeId]);
+
+  async function handleDelete() {
+    if (!recipe) return;
+    setIsDeleting(true);
+    setErrorMessage(null);
+    try {
+      const response = await fetch(`/api/recipes/${recipe.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const payload = (await response.json()) as { error?: string };
+        setErrorMessage(payload.error ?? "Failed to delete recipe.");
+        return;
+      }
+      router.push("/my-recipes");
+      router.refresh();
+    } catch {
+      setErrorMessage("Network error while deleting recipe.");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <section className="py-12">
+        <Container size="md" className="space-y-6">
+          <div className="h-72 animate-pulse rounded-3xl bg-cream-dark" />
+          <div className="h-10 w-2/3 animate-pulse rounded bg-cream-dark" />
+          <div className="h-32 animate-pulse rounded-2xl bg-cream-dark" />
+        </Container>
+      </section>
+    );
+  }
+
+  if (!recipe) {
+    return (
+      <section className="py-12">
+        <Container size="md" className="space-y-4">
+          <Alert tone="error">{errorMessage ?? "Recipe not found."}</Alert>
+          <Link href="/recipes">
+            <Button variant="outline" size="md">
+              Back to Discover
+            </Button>
+          </Link>
+        </Container>
+      </section>
+    );
+  }
+
+  const isOwner = Boolean(currentUserId && currentUserId === recipe.author_id);
+  const ingredients = Array.isArray(recipe.ingredients)
+    ? recipe.ingredients.map(formatItem)
+    : [];
+  const instructions = Array.isArray(recipe.instructions)
+    ? recipe.instructions.map(formatItem)
+    : [];
+  const authorName =
+    recipe.author?.full_name || recipe.author?.username || "Chef_Book Cook";
+  const authorHandle = recipe.author?.username
+    ? `@${recipe.author.username}`
+    : "";
+
+  return (
+    <article className="py-10 sm:py-14">
+      <Container size="md" className="space-y-8">
+        {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/recipes"
+            className="text-sm font-medium text-charcoal hover:text-terracotta"
+          >
+            &larr; Back to all recipes
+          </Link>
+
+          {isOwner && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link href={`/recipes/${recipe.id}/edit`}>
+                <Button variant="outline" size="sm">
+                  Edit Recipe
+                </Button>
+              </Link>
+              {confirmDelete ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    isLoading={isDeleting}
+                    onClick={handleDelete}
+                  >
+                    Confirm Delete
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={isDeleting}
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-danger hover:bg-danger-soft"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Delete
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Hero Image */}
+        <div className="overflow-hidden rounded-3xl border border-sand bg-gradient-to-br from-terracotta-soft via-cream-dark to-sage-soft shadow-[var(--shadow-card)]">
+          {recipe.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={recipe.image_url}
+              alt={recipe.title}
+              className="h-72 w-full object-cover sm:h-96"
+            />
+          ) : (
+            <div className="flex h-56 items-center justify-center p-8 text-center">
+              <span className="font-display text-2xl font-bold text-espresso/60">
+                {recipe.title}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Header & Meta */}
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="neutral">{getCategoryLabel(recipe.category)}</Badge>
+            <Badge tone={DIFFICULTY_TONE[recipe.difficulty]} className="capitalize">
+              {recipe.difficulty}
+            </Badge>
+            {!recipe.is_published && <Badge tone="amber">Draft</Badge>}
+          </div>
+
+          <h1 className="font-display text-3xl font-bold tracking-tight text-espresso sm:text-4xl">
+            {recipe.title}
+          </h1>
+
+          {recipe.description && (
+            <p className="text-base leading-relaxed text-charcoal sm:text-lg">
+              {recipe.description}
+            </p>
+          )}
+
+          {/* Creator & Timing Summary */}
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-sand bg-surface p-4 sm:grid-cols-4">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-stone">
+                Creator
+              </p>
+              <p className="mt-1 text-sm font-semibold text-espresso">
+                {authorName}
+              </p>
+              {authorHandle && (
+                <p className="text-xs text-stone">{authorHandle}</p>
+              )}
+            </div>
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-stone">
+                Prep Time
+              </p>
+              <p className="mt-1 text-sm font-semibold text-espresso">
+                {recipe.prep_time_minutes !== null
+                  ? `${recipe.prep_time_minutes} min`
+                  : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-stone">
+                Cook Time
+              </p>
+              <p className="mt-1 text-sm font-semibold text-espresso">
+                {recipe.cook_time_minutes !== null
+                  ? `${recipe.cook_time_minutes} min`
+                  : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-stone">
+                Servings
+              </p>
+              <p className="mt-1 text-sm font-semibold text-espresso">
+                {recipe.servings !== null ? `${recipe.servings} servings` : "—"}
+              </p>
+            </div>
+          </div>
+        </header>
+
+        {/* Ingredients & Instructions */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <Card className="lg:col-span-5">
+            <CardContent className="p-6">
+              <h2 className="font-display text-xl font-bold text-espresso">
+                Ingredients
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {ingredients.map((item, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-charcoal"
+                  >
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-terracotta" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-7">
+            <CardContent className="p-6">
+              <h2 className="font-display text-xl font-bold text-espresso">
+                Step-by-Step Instructions
+              </h2>
+              <ol className="mt-4 space-y-4">
+                {instructions.map((step, idx) => (
+                  <li key={idx} className="flex items-start gap-3.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta-soft text-xs font-bold text-terracotta-dark">
+                      {idx + 1}
+                    </span>
+                    <p className="pt-0.5 text-sm leading-relaxed text-charcoal">
+                      {step}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
+        </div>
+      </Container>
+    </article>
+  );
+}

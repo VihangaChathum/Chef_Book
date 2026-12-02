@@ -23,10 +23,6 @@ const VALID_PROVIDERS: readonly AiProviderType[] = [
   "none",
 ];
 
-/**
- * Reads server-only AI configuration from environment variables.
- * Never expose AI_API_KEY to browser code.
- */
 export function getAiConfig(
   env: Record<string, string | undefined> = process.env,
 ): AiConfig {

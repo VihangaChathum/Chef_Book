@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  /* Color Palette - Warm Culinary Editorial */
   --color-cream: #faf7f2;
   --color-cream-dark: #f2ebe0;
   --color-surface: #ffffff;
@@ -24,9 +25,11 @@
   --color-danger: #c23b3b;
   --color-danger-soft: #fdecec;
 
+  /* Typography */
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
 
+  /* Shadows */
   --shadow-card: 0 2px 12px -2px rgba(30, 27, 24, 0.06), 0 1px 3px 0 rgba(30, 27, 24, 0.04);
   --shadow-card-hover: 0 12px 28px -6px rgba(30, 27, 24, 0.12), 0 4px 10px -2px rgba(30, 27, 24, 0.05);
 }

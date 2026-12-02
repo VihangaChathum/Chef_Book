@@ -9,9 +9,7 @@ export interface RecommendationsResult {
 }
 
 export function parseEmbedding(raw: unknown): number[] | null {
-  if (Array.isArray(raw) && raw.every((n) => typeof n === "number")) {
-    return raw;
-  }
+  if (Array.isArray(raw) && raw.every((n) => typeof n === "number")) return raw;
   if (typeof raw === "string" && raw.startsWith("[") && raw.endsWith("]")) {
     const parsed = raw
       .slice(1, -1)
@@ -34,9 +32,7 @@ export function averageEmbeddings(vectors: number[][]): number[] | null {
 
   for (const vec of vectors) {
     if (vec.length !== dim) continue;
-    for (let i = 0; i < dim; i++) {
-      sum[i] += vec[i] ?? 0;
-    }
+    for (let i = 0; i < dim; i++) sum[i] += vec[i] ?? 0;
     validCount += 1;
   }
 
@@ -44,10 +40,6 @@ export function averageEmbeddings(vectors: number[][]): number[] | null {
   return sum.map((val) => val / validCount);
 }
 
-/**
- * Recommends recipes using the user's liked recipe embeddings via pgvector,
- * falling back to recent published recipes when insufficient history exists.
- */
 export async function recommendRecipesForUser(
   supabase: AiRecipeSupabaseClient,
   authenticatedUserId?: string,
@@ -97,7 +89,7 @@ export async function recommendRecipesForUser(
           if (freshMatches.length > 0) {
             return {
               mode: "personalized_pgvector",
-              reason: `Personalized from ${vectors.length} liked recipe embedding(s).`,
+              reason: `Personalized from ${vectors.length} liked recipe(s).`,
               recipes: freshMatches,
             };
           }
@@ -118,8 +110,8 @@ export async function recommendRecipesForUser(
   return {
     mode: "fallback_popular",
     reason: authenticatedUserId
-      ? "Insufficient liked recipe embeddings; showing recent published recipes."
-      : "Unauthenticated visitor; showing recent published recipes.",
+      ? "Recently published community dishes (not enough liked recipes yet for personalization)."
+      : "Recently published community dishes.",
     recipes: fallbackRows ?? [],
   };
 }

@@ -34,18 +34,12 @@ function normalizeTags(rawTags: string[]): string[] {
       .replace(/[^a-z0-9-\s]/g, "")
       .replace(/\s+/g, "-")
       .slice(0, 30);
-    if (clean.length >= 2) {
-      unique.add(clean);
-    }
+    if (clean.length >= 2) unique.add(clean);
     if (unique.size >= 6) break;
   }
   return Array.from(unique);
 }
 
-/**
- * Suggests relevant culinary tags for user review before saving.
- * Never persists tags automatically.
- */
 export async function suggestRecipeTags(
   input: TagSuggestionInput,
   provider: AiProviderClient = createAiProvider(),
@@ -66,7 +60,7 @@ export async function suggestRecipeTags(
   if (provider.isConfigured) {
     try {
       const systemPrompt =
-        "You are a culinary taxonomy assistant. Return ONLY a JSON array of 3 to 6 short lowercase hyphenated recipe tags (e.g. [\"weeknight-dinner\",\"garlic\",\"pasta\"]). No prose.";
+        "You are a culinary taxonomy assistant. Return ONLY a JSON array of 3 to 6 short lowercase hyphenated recipe tags. No prose.";
       const userPrompt = `Title: ${title}\nDescription: ${input.description ?? ""}\nIngredients: ${ingredientsText}`;
 
       const raw = await provider.generateText(systemPrompt, userPrompt);
@@ -76,16 +70,12 @@ export async function suggestRecipeTags(
         if (Array.isArray(parsed)) {
           const tags = normalizeTags(parsed.map(String));
           if (tags.length > 0) {
-            return {
-              tags,
-              source: "ai_model",
-              requiresReview: true,
-            };
+            return { tags, source: "ai_model", requiresReview: true };
           }
         }
       }
     } catch {
-      // Fall through to transparent rule-based fallback.
+      // Fall through to rule-based fallback.
     }
   }
 

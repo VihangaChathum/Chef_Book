@@ -7,10 +7,6 @@ export interface AiProviderClient {
   generateText: (systemPrompt: string, userPrompt: string) => Promise<string>;
 }
 
-/**
- * Creates a provider client for free local Ollama or an OpenAI-compatible API.
- * Throws 503 SERVICE_UNAVAILABLE when unconfigured or unreachable.
- */
 export function createAiProvider(
   config: AiConfig = getAiConfig(),
 ): AiProviderClient {
@@ -33,16 +29,14 @@ export function createAiProvider(
           body: JSON.stringify({ model: config.embedModel, input: text }),
           signal: AbortSignal.timeout(15000),
         });
-        if (!res.ok) {
-          throw new Error(`Ollama embed error: ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`Ollama embed error: ${res.status}`);
         const data = (await res.json()) as {
           embeddings?: number[][];
           embedding?: number[];
         };
         const vector = data.embeddings?.[0] ?? data.embedding;
         if (!Array.isArray(vector) || vector.length === 0) {
-          throw new Error("Invalid embedding response from Ollama.");
+          throw new Error("Invalid embedding response.");
         }
         return vector;
       }
@@ -56,9 +50,7 @@ export function createAiProvider(
         body: JSON.stringify({ model: config.embedModel, input: text }),
         signal: AbortSignal.timeout(15000),
       });
-      if (!res.ok) {
-        throw new Error(`Embedding API error: ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`Embedding API error: ${res.status}`);
       const data = (await res.json()) as {
         data?: Array<{ embedding?: number[] }>;
       };
@@ -104,16 +96,10 @@ export function createAiProvider(
           }),
           signal: AbortSignal.timeout(25000),
         });
-        if (!res.ok) {
-          throw new Error(`Ollama chat error: ${res.status}`);
-        }
-        const data = (await res.json()) as {
-          message?: { content?: string };
-        };
+        if (!res.ok) throw new Error(`Ollama chat error: ${res.status}`);
+        const data = (await res.json()) as { message?: { content?: string } };
         const content = data.message?.content?.trim();
-        if (!content) {
-          throw new Error("Empty response from Ollama.");
-        }
+        if (!content) throw new Error("Empty response from Ollama.");
         return content;
       }
 
@@ -133,16 +119,12 @@ export function createAiProvider(
         }),
         signal: AbortSignal.timeout(25000),
       });
-      if (!res.ok) {
-        throw new Error(`Chat API error: ${res.status}`);
-      }
+      if (!res.ok) throw new Error(`Chat API error: ${res.status}`);
       const data = (await res.json()) as {
         choices?: Array<{ message?: { content?: string } }>;
       };
       const content = data.choices?.[0]?.message?.content?.trim();
-      if (!content) {
-        throw new Error("Empty response from AI provider.");
-      }
+      if (!content) throw new Error("Empty response from AI provider.");
       return content;
     } catch (err) {
       if (err instanceof AuthAppError) throw err;
@@ -154,9 +136,5 @@ export function createAiProvider(
     }
   }
 
-  return {
-    isConfigured: configured,
-    embedText,
-    generateText,
-  };
+  return { isConfigured: configured, embedText, generateText };
 }

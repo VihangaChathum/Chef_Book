@@ -5,12 +5,9 @@ export type AuthErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "CONFLICT"
-  | "EMAIL_NOT_CONFIRMED"
+  | "SERVICE_UNAVAILABLE"
   | "INTERNAL_ERROR";
 
-/**
- * Structured application error for authentication and authorization flows.
- */
 export class AuthAppError extends Error {
   readonly status: number;
   readonly code: AuthErrorCode;
@@ -30,10 +27,6 @@ export interface SupabaseLikeError {
   name?: string;
 }
 
-/**
- * Maps Supabase Auth or PostgREST errors to safe HTTP responses without
- * exposing internal implementation details.
- */
 export function mapSupabaseAuthError(error: SupabaseLikeError): AuthAppError {
   const message = (error.message ?? "").toLowerCase();
   const code = (error.code ?? "").toLowerCase();
@@ -44,59 +37,12 @@ export function mapSupabaseAuthError(error: SupabaseLikeError): AuthAppError {
     code === "session_expired" ||
     code === "refresh_token_not_found" ||
     message.includes("jwt expired") ||
-    message.includes("session missing") ||
-    message.includes("refresh token not found") ||
-    message.includes("invalid refresh token")
+    message.includes("session missing")
   ) {
     return new AuthAppError(
       "Your session has expired or is invalid. Please log in again.",
       401,
       "SESSION_EXPIRED",
-    );
-  }
-
-  if (
-    message.includes("invalid login credentials") ||
-    code === "invalid_credentials"
-  ) {
-    return new AuthAppError(
-      "Invalid email or password.",
-      401,
-      "UNAUTHORIZED",
-    );
-  }
-
-  if (
-    message.includes("email not confirmed") ||
-    code === "email_not_confirmed"
-  ) {
-    return new AuthAppError(
-      "Please confirm your email address before logging in.",
-      403,
-      "EMAIL_NOT_CONFIRMED",
-    );
-  }
-
-  if (
-    message.includes("user already registered") ||
-    code === "user_already_exists" ||
-    code === "23505"
-  ) {
-    return new AuthAppError(
-      "An account or username with these details already exists.",
-      409,
-      "CONFLICT",
-    );
-  }
-
-  if (
-    code === "weak_password" ||
-    message.includes("password should be at least")
-  ) {
-    return new AuthAppError(
-      "Password does not meet minimum security requirements.",
-      400,
-      "BAD_REQUEST",
     );
   }
 
@@ -108,9 +54,14 @@ export function mapSupabaseAuthError(error: SupabaseLikeError): AuthAppError {
     );
   }
 
+  if (code === "pgrst116") {
+    return new AuthAppError("Requested resource was not found.", 404, "NOT_FOUND");
+  }
+
   return new AuthAppError(
-    "Authentication service error. Please try again.",
+    "Database or service error.",
     error.status && error.status >= 400 && error.status < 500 ? error.status : 500,
     "INTERNAL_ERROR",
   );
 }
+

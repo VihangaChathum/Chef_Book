@@ -58,6 +58,7 @@ export interface Database {
           image_url: string | null;
           image_path: string | null;
           is_published: boolean;
+          embedding?: number[] | string | null;
           created_at: string;
           updated_at: string;
         };
@@ -77,6 +78,7 @@ export interface Database {
           image_url?: string | null;
           image_path?: string | null;
           is_published?: boolean;
+          embedding?: number[] | string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -96,6 +98,7 @@ export interface Database {
           image_url?: string | null;
           image_path?: string | null;
           is_published?: boolean;
+          embedding?: number[] | string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -217,14 +220,34 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      match_recipes: {
+        Args: {
+          query_embedding: string | number[];
+          match_threshold?: number;
+          match_count?: number;
+          filter_category?: string | null;
+          filter_difficulty?: string | null;
+          filter_max_prep_time?: number | null;
+        };
+        Returns: Array<
+          Database["public"]["Tables"]["recipes"]["Row"] & {
+            similarity: number;
+          }
+        >;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
 }
 
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+export type ProfileUpdate = Database["public"]["Tables"]["profiles"]["Update"];
 export type RecipeRow = Database["public"]["Tables"]["recipes"]["Row"];
+export type RecipeInsert = Database["public"]["Tables"]["recipes"]["Insert"];
+export type RecipeUpdate = Database["public"]["Tables"]["recipes"]["Update"];
+export type RecipeMatchRow = RecipeRow & { similarity: number };
 export type CommentRow = Database["public"]["Tables"]["comments"]["Row"];
 export type LikeRow = Database["public"]["Tables"]["likes"]["Row"];
 export type ReviewRow = Database["public"]["Tables"]["reviews"]["Row"];

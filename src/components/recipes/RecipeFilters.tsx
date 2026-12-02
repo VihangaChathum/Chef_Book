@@ -1,0 +1,144 @@
+"use client";
+
+import { Button, Input } from "@/components/ui";
+import {
+  RECIPE_CATEGORIES,
+  type RecipeSortOption,
+} from "@/lib/recipes/validation";
+import type { RecipeDifficulty } from "@/types/database";
+
+export interface RecipeFilterValues {
+  q: string;
+  category: string;
+  difficulty: RecipeDifficulty | "";
+  maxPrepTime: string;
+  sort: RecipeSortOption;
+}
+
+export interface RecipeFiltersProps {
+  values: RecipeFilterValues;
+  onChange: (next: RecipeFilterValues) => void;
+  onReset: () => void;
+}
+
+const SELECT_CLASSES =
+  "h-11 w-full rounded-xl border border-sand bg-surface px-3.5 text-sm text-espresso focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20";
+
+export function RecipeFilters({
+  values,
+  onChange,
+  onReset,
+}: RecipeFiltersProps) {
+  const hasActiveFilters =
+    Boolean(values.q) ||
+    Boolean(values.category) ||
+    Boolean(values.difficulty) ||
+    Boolean(values.maxPrepTime) ||
+    values.sort !== "newest";
+
+  return (
+    <div className="rounded-2xl border border-sand bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="sm:col-span-2 lg:col-span-4">
+          <Input
+            name="search"
+            type="search"
+            placeholder="Search recipes by title or description..."
+            aria-label="Search recipes"
+            value={values.q}
+            onChange={(e) => onChange({ ...values, q: e.target.value })}
+            leftIcon={
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-4 w-4"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path strokeLinecap="round" d="m20 20-3.5-3.5" />
+              </svg>
+            }
+          />
+        </div>
+
+        <div className="lg:col-span-2">
+          <select
+            aria-label="Filter by category"
+            value={values.category}
+            onChange={(e) => onChange({ ...values, category: e.target.value })}
+            className={SELECT_CLASSES}
+          >
+            <option value="">All categories</option>
+            {RECIPE_CATEGORIES.map((cat) => (
+              <option key={cat.value} value={cat.value}>
+                {cat.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="lg:col-span-2">
+          <select
+            aria-label="Filter by difficulty"
+            value={values.difficulty}
+            onChange={(e) =>
+              onChange({
+                ...values,
+                difficulty: e.target.value as RecipeDifficulty | "",
+              })
+            }
+            className={SELECT_CLASSES}
+          >
+            <option value="">All difficulties</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div className="lg:col-span-2">
+          <select
+            aria-label="Filter by preparation time"
+            value={values.maxPrepTime}
+            onChange={(e) =>
+              onChange({ ...values, maxPrepTime: e.target.value })
+            }
+            className={SELECT_CLASSES}
+          >
+            <option value="">Any prep time</option>
+            <option value="15">Up to 15 min</option>
+            <option value="30">Up to 30 min</option>
+            <option value="45">Up to 45 min</option>
+            <option value="60">Up to 60 min</option>
+          </select>
+        </div>
+
+        <div className="lg:col-span-2">
+          <select
+            aria-label="Sort recipes"
+            value={values.sort}
+            onChange={(e) =>
+              onChange({ ...values, sort: e.target.value as RecipeSortOption })
+            }
+            className={SELECT_CLASSES}
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="prep_time_asc">Prep time: shortest</option>
+            <option value="prep_time_desc">Prep time: longest</option>
+            <option value="title_asc">Title: A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      {hasActiveFilters && (
+        <div className="mt-3 flex justify-end">
+          <Button type="button" variant="ghost" size="sm" onClick={onReset}>
+            Clear filters
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

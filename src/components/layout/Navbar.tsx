@@ -7,7 +7,10 @@ import { Button, Container } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
+  { label: "Discover", href: "/recipes" },
+  { label: "My Recipes", href: "/my-recipes" },
+  { label: "Messages", href: "/messages" },
+  { label: "AI Kitchen", href: "/ai" },
   { label: "Profile", href: "/profile" },
 ];
 
@@ -46,7 +49,7 @@ export function Navbar() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-8 md:flex"
+            className="hidden items-center gap-6 lg:flex"
           >
             {NAV_LINKS.map((item) => (
               <Link
@@ -54,7 +57,9 @@ export function Navbar() {
                 href={item.href}
                 className={cn(
                   "text-sm font-medium transition-colors hover:text-terracotta",
-                  pathname === item.href ? "text-terracotta" : "text-charcoal",
+                  pathname?.startsWith(item.href)
+                    ? "text-terracotta"
+                    : "text-charcoal",
                 )}
               >
                 {item.label}
@@ -62,15 +67,15 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2.5 md:flex">
+          <div className="hidden items-center gap-2 md:flex">
             <Link href="/login">
               <Button variant="ghost" size="sm">
                 Log in
               </Button>
             </Link>
-            <Link href="/register">
+            <Link href="/recipes/new">
               <Button variant="primary" size="sm">
-                Create Account
+                Create Recipe
               </Button>
             </Link>
           </div>
@@ -78,7 +83,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sand bg-surface text-espresso transition-colors hover:bg-cream-dark md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sand bg-surface text-espresso transition-colors hover:bg-cream-dark lg:hidden"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -112,7 +117,7 @@ export function Navbar() {
         {mobileMenuOpen && (
           <div
             id="mobile-navigation"
-            className="border-t border-sand/80 py-4 md:hidden"
+            className="border-t border-sand/80 py-4 lg:hidden"
           >
             <nav
               aria-label="Mobile navigation"
@@ -140,12 +145,12 @@ export function Navbar() {
                 </Button>
               </Link>
               <Link
-                href="/register"
+                href="/recipes/new"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full"
               >
                 <Button variant="primary" size="md" fullWidth>
-                  Create Account
+                  Create Recipe
                 </Button>
               </Link>
             </div>

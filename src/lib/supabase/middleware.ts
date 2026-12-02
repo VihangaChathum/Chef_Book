@@ -3,18 +3,33 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 import { getSupabaseEnv } from "./env";
 
-const PROTECTED_PAGE_PREFIXES = ["/dashboard", "/settings", "/profile"];
-const PROTECTED_API_PREFIXES = ["/api/auth/me", "/api/profile"];
+const PROTECTED_PAGE_PREFIXES = [
+  "/dashboard",
+  "/settings",
+  "/profile",
+  "/my-recipes",
+  "/recipes/new",
+  "/messages",
+];
+const PROTECTED_API_PREFIXES = ["/api/auth/me", "/api/profile", "/api/messages"];
 
-function matchesPrefix(pathname: string, prefixes: string[]): boolean {
-  return prefixes.some(
+function matchesProtectedRoute(pathname: string): boolean {
+  if (
+    PROTECTED_PAGE_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
+    return true;
+  }
+  return /^\/recipes\/[^/]+\/edit(\/|$)/.test(pathname);
+}
+
+function matchesApiPrefix(pathname: string): boolean {
+  return PROTECTED_API_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
 
-/**
- * Refreshes the Supabase auth session and enforces route protection.
- */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
   const { url, anonKey } = getSupabaseEnv();
@@ -24,7 +39,9 @@ export async function updateSession(request: NextRequest) {
       getAll() {
         return request.cookies.getAll();
       },
-      setAll(cookiesToSet: Array<{ name: string; value: string; options?: CookieOptions }>) {
+      setAll(
+        cookiesToSet: Array<{ name: string; value: string; options?: CookieOptions }>,
+      ) {
         cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value),
         );
@@ -36,7 +53,6 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Always validate the session with Supabase Auth on the server.
   const {
     data: { user },
     error,
@@ -45,7 +61,7 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAuthenticated = Boolean(user) && !error;
 
-  if (!isAuthenticated && matchesPrefix(pathname, PROTECTED_API_PREFIXES)) {
+  if (!isAuthenticated && matchesApiPrefix(pathname)) {
     return NextResponse.json(
       {
         error: "Authentication required or session expired.",
@@ -55,7 +71,7 @@ export async function updateSession(request: NextRequest) {
     );
   }
 
-  if (!isAuthenticated && matchesPrefix(pathname, PROTECTED_PAGE_PREFIXES)) {
+  if (!isAuthenticated && matchesProtectedRoute(pathname)) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("redirectTo", pathname);

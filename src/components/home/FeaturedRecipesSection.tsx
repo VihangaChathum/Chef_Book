@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FEATURED_RECIPES } from "@/lib/constants";
 import { Button, Container } from "@/components/ui";
 import { RecipeCard } from "./RecipeCard";
@@ -21,9 +22,11 @@ export function FeaturedRecipesSection() {
               Featured Recipes
             </h2>
           </div>
-          <Button variant="outline" size="sm">
-            View All Recipes
-          </Button>
+          <Link href="/recipes">
+            <Button variant="outline" size="sm">
+              View All Recipes
+            </Button>
+          </Link>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

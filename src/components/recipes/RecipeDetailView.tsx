@@ -261,6 +261,14 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
               {authorHandle && (
                 <p className="text-xs text-stone">{authorHandle}</p>
               )}
+              {!isOwner && (
+                <Link
+                  href={`/messages?to=${recipe.author_id}`}
+                  className="mt-1 inline-block text-xs font-semibold text-terracotta hover:underline"
+                >
+                  Message creator
+                </Link>
+              )}
             </div>
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-stone">

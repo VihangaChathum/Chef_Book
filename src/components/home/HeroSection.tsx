@@ -1,9 +1,25 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge, Button, Container, Input } from "@/components/ui";
 
 /**
- * Editorial hero section introducing Chef_Book with a search bar preview.
+ * Editorial hero section introducing Chef_Book with working recipe search.
  */
 export function HeroSection() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = searchQuery.trim();
+    router.push(
+      trimmed ? `/recipes?q=${encodeURIComponent(trimmed)}` : "/recipes",
+    );
+  }
+
   return (
     <section
       id="top"
@@ -11,7 +27,6 @@ export function HeroSection() {
     >
       <Container>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column: Copy & Search Preview */}
           <div className="lg:col-span-7">
             <Badge tone="terracotta" className="mb-5">
               Community Recipe Journal
@@ -28,13 +43,14 @@ export function HeroSection() {
               your personal culinary notebook.
             </p>
 
-            {/* Static Search Bar Preview (UI foundation only) */}
-            <div className="mt-8 max-w-xl">
+            <form onSubmit={handleSearchSubmit} className="mt-8 max-w-xl">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Input
                   type="search"
                   placeholder="Search pasta, sourdough, 20-minute dinners..."
                   aria-label="Search recipes"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   leftIcon={
                     <svg
                       viewBox="0 0 24 24"
@@ -48,17 +64,19 @@ export function HeroSection() {
                     </svg>
                   }
                 />
-                <Button variant="primary" size="md" className="shrink-0">
+                <Button type="submit" variant="primary" size="md" className="shrink-0">
                   Explore Recipes
                 </Button>
               </div>
               <p className="mt-2.5 text-xs text-stone">
-                Popular right now: Sourdough Focaccia, Miso Noodles, Crispy
-                Chickpeas
+                Or try natural-language discovery in the{" "}
+                <Link href="/ai" className="font-semibold text-terracotta hover:underline">
+                  AI Kitchen
+                </Link>
+                .
               </p>
-            </div>
+            </form>
 
-            {/* Quick Highlights */}
             <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-sand pt-6">
               <div>
                 <dt className="text-xs font-medium uppercase tracking-wider text-stone">
@@ -87,7 +105,6 @@ export function HeroSection() {
             </dl>
           </div>
 
-          {/* Right Column: Editorial Recipe Card Showcase */}
           <div className="lg:col-span-5">
             <div className="relative mx-auto max-w-md rounded-3xl border border-sand bg-surface p-6 shadow-[var(--shadow-card-hover)] sm:p-7">
               <div className="flex items-center justify-between">
@@ -128,9 +145,11 @@ export function HeroSection() {
                     <p className="text-xs text-stone">@elenabakes</p>
                   </div>
                 </div>
-                <Button variant="outline" size="sm">
-                  View Note
-                </Button>
+                <Link href="/recipes">
+                  <Button variant="outline" size="sm">
+                    Browse Dishes
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>

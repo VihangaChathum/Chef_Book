@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Alert, Button, Container } from "@/components/ui";
 import type { RecipeWithAuthor } from "@/types/database";
 import { RecipeCard } from "./RecipeCard";
@@ -28,7 +29,12 @@ interface DiscoveryResponse {
 }
 
 export function RecipeDiscoveryView() {
-  const [filters, setFilters] = useState<RecipeFilterValues>(DEFAULT_FILTERS);
+  const searchParams = useSearchParams();
+  const [filters, setFilters] = useState<RecipeFilterValues>(() => ({
+    ...DEFAULT_FILTERS,
+    q: searchParams.get("q") ?? "",
+    category: searchParams.get("category") ?? "",
+  }));
   const [page, setPage] = useState(1);
   const [recipes, setRecipes] = useState<RecipeWithAuthor[]>([]);
   const [pagination, setPagination] = useState({

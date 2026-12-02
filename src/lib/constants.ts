@@ -116,25 +116,25 @@ export const FOOTER_SECTIONS = [
   {
     title: "Explore",
     links: [
-      { label: "Featured Recipes", href: "#featured-recipes" },
-      { label: "Browse Categories", href: "#categories" },
-      { label: "Seasonal Picks", href: "#featured-recipes" },
+      { label: "Discover Recipes", href: "/recipes" },
+      { label: "AI Discovery", href: "/ai" },
+      { label: "Tag Assistant", href: "/ai/tags" },
     ],
   },
   {
-    title: "Community",
+    title: "Kitchen",
     links: [
-      { label: "Home Cooks", href: "#community" },
-      { label: "Kitchen Notes", href: "#community" },
-      { label: "Recipe Guidelines", href: "#community" },
+      { label: "My Recipes", href: "/my-recipes" },
+      { label: "Create Recipe", href: "/recipes/new" },
+      { label: "Messages", href: "/messages" },
     ],
   },
   {
-    title: "Platform",
+    title: "Account",
     links: [
-      { label: "About Chef_Book", href: "#top" },
-      { label: "Design System", href: "#featured-recipes" },
-      { label: "Roadmap", href: "#community" },
+      { label: "Profile", href: "/profile" },
+      { label: "Log in", href: "/login" },
+      { label: "Create Account", href: "/register" },
     ],
   },
 ] as const;

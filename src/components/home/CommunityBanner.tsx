@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button, Container } from "@/components/ui";
 
 /**
@@ -24,16 +25,20 @@ export function CommunityBanner() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button variant="primary" size="lg">
-                Start Cooking
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-cream/30 bg-transparent text-white hover:bg-white/10"
-              >
-                Learn More
-              </Button>
+              <Link href="/register">
+                <Button variant="primary" size="lg">
+                  Start Cooking
+                </Button>
+              </Link>
+              <Link href="/ai">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="border-cream/30 bg-transparent text-white hover:bg-white/10"
+                >
+                  Explore AI Kitchen
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

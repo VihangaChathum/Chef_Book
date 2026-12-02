@@ -17,6 +17,20 @@ export function authErrorResponse(error: unknown) {
     );
   }
 
+  if (
+    error instanceof Error &&
+    error.message.includes("environment variable. Check .env.local")
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.",
+        code: "SERVICE_UNAVAILABLE",
+      },
+      { status: 503 },
+    );
+  }
+
   return NextResponse.json(
     { error: "Unexpected authentication error.", code: "INTERNAL_ERROR" },
     { status: 500 },

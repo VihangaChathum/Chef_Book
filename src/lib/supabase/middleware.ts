@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
-import { getSupabaseEnv } from "./env";
+import { getSupabaseEnv, isSupabaseConfigured } from "./env";
 
 const PROTECTED_PAGE_PREFIXES = [
   "/dashboard",
@@ -32,6 +32,30 @@ function matchesApiPrefix(pathname: string): boolean {
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
+  const { pathname } = request.nextUrl;
+
+  if (!isSupabaseConfigured()) {
+    if (matchesApiPrefix(pathname)) {
+      return NextResponse.json(
+        {
+          error:
+            "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.",
+          code: "SERVICE_UNAVAILABLE",
+        },
+        { status: 503 },
+      );
+    }
+
+    if (matchesProtectedRoute(pathname)) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("redirectTo", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    return supabaseResponse;
+  }
+
   const { url, anonKey } = getSupabaseEnv();
 
   const supabase = createServerClient<Database>(url, anonKey, {
@@ -58,7 +82,6 @@ export async function updateSession(request: NextRequest) {
     error,
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
   const isAuthenticated = Boolean(user) && !error;
 
   if (!isAuthenticated && matchesApiPrefix(pathname)) {

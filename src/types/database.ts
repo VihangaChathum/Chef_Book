@@ -99,15 +99,121 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: "recipes_author_id_fkey";
-            columns: ["author_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-        ];
+        Relationships: [];
+      };
+      comments: {
+        Row: {
+          id: string;
+          recipe_id: string;
+          author_id: string;
+          parent_id: string | null;
+          content: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          recipe_id: string;
+          author_id: string;
+          parent_id?: string | null;
+          content: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          recipe_id?: string;
+          author_id?: string;
+          parent_id?: string | null;
+          content?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      likes: {
+        Row: {
+          id: string;
+          recipe_id: string;
+          user_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          recipe_id: string;
+          user_id: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          recipe_id?: string;
+          user_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      reviews: {
+        Row: {
+          id: string;
+          recipe_id: string;
+          author_id: string;
+          rating: number;
+          body: string | null;
+          image_url: string | null;
+          image_path: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          recipe_id: string;
+          author_id: string;
+          rating: number;
+          body?: string | null;
+          image_url?: string | null;
+          image_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          recipe_id?: string;
+          author_id?: string;
+          rating?: number;
+          body?: string | null;
+          image_url?: string | null;
+          image_path?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      messages: {
+        Row: {
+          id: string;
+          sender_id: string;
+          recipient_id: string;
+          content: string;
+          is_read: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          sender_id: string;
+          recipient_id: string;
+          content: string;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          sender_id?: string;
+          recipient_id?: string;
+          content?: string;
+          is_read?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
@@ -119,10 +225,12 @@ export interface Database {
 
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 export type RecipeRow = Database["public"]["Tables"]["recipes"]["Row"];
-export type RecipeInsert = Database["public"]["Tables"]["recipes"]["Insert"];
-export type RecipeUpdate = Database["public"]["Tables"]["recipes"]["Update"];
+export type CommentRow = Database["public"]["Tables"]["comments"]["Row"];
+export type LikeRow = Database["public"]["Tables"]["likes"]["Row"];
+export type ReviewRow = Database["public"]["Tables"]["reviews"]["Row"];
+export type MessageRow = Database["public"]["Tables"]["messages"]["Row"];
 
-export interface RecipeAuthorSummary {
+export interface AuthorProfileSummary {
   id: string;
   username: string;
   full_name: string | null;
@@ -130,5 +238,18 @@ export interface RecipeAuthorSummary {
 }
 
 export interface RecipeWithAuthor extends RecipeRow {
-  author?: RecipeAuthorSummary | null;
+  author?: AuthorProfileSummary | null;
+}
+
+export interface CommentWithAuthor extends CommentRow {
+  author?: AuthorProfileSummary | null;
+}
+
+export interface ReviewWithAuthor extends ReviewRow {
+  author?: AuthorProfileSummary | null;
+}
+
+export interface MessageWithProfiles extends MessageRow {
+  sender?: AuthorProfileSummary | null;
+  recipient?: AuthorProfileSummary | null;
 }

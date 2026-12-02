@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color Palette - Warm Culinary Editorial */
+  --color-cream: #faf7f2;
+  --color-cream-dark: #f2ebe0;
+  --color-surface: #ffffff;
+
+  --color-espresso: #1e1b18;
+  --color-charcoal: #575049;
+  --color-stone: #8a8178;
+  --color-sand: #e6ded3;
+
+  --color-terracotta: #c85a32;
+  --color-terracotta-dark: #b04a24;
+  --color-terracotta-soft: #fbece6;
+
+  --color-sage: #4a6b53;
+  --color-sage-dark: #3a5642;
+  --color-sage-soft: #ebf2ed;
+
+  --color-amber: #d9822b;
+  --color-amber-soft: #fdf3e7;
+
+  --color-danger: #c23b3b;
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+
+  /* Radii */
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 12px -2px rgba(30, 27, 24, 0.06), 0 1px 3px 0 rgba(30, 27, 24, 0.04);
+  --shadow-card-hover: 0 12px 28px -6px rgba(30, 27, 24, 0.12), 0 4px 10px -2px rgba(30, 27, 24, 0.05);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

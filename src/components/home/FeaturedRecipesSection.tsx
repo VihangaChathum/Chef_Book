@@ -1,12 +1,17 @@
+"use client";
+
 import Link from "next/link";
-import { FEATURED_RECIPES } from "@/lib/constants";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Button, Container } from "@/components/ui";
+import { FEATURED_RECIPES } from "@/lib/constants";
 import { RecipeCard } from "./RecipeCard";
 
 /**
  * Showcase grid of featured community recipes.
  */
 export function FeaturedRecipesSection() {
+  const { t } = usePreferences();
+
   return (
     <section
       id="featured-recipes"
@@ -16,15 +21,15 @@ export function FeaturedRecipesSection() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-sage-dark">
-              Fresh from the Community
+              {t.sections.freshCommunity}
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-espresso sm:text-3xl">
-              Featured Recipes
+              {t.sections.featuredRecipes}
             </h2>
           </div>
           <Link href="/recipes">
             <Button variant="outline" size="sm">
-              View All Recipes
+              {t.sections.viewAllRecipes}
             </Button>
           </Link>
         </div>

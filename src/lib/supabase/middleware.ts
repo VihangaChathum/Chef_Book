@@ -6,6 +6,7 @@ import { getSupabaseEnv, isSupabaseConfigured } from "./env";
 const PROTECTED_PAGE_PREFIXES = [
   "/dashboard",
   "/settings",
+  "/notifications",
   "/profile",
   "/my-recipes",
   "/recipes/new",

@@ -1,47 +1,108 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-@theme {
-  /* Color Palette - Warm Culinary Editorial */
-  --color-cream: #faf7f2;
-  --color-cream-dark: #f2ebe0;
-  --color-surface: #ffffff;
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
 
-  --color-espresso: #1e1b18;
-  --color-charcoal: #575049;
-  --color-stone: #8a8178;
-  --color-sand: #e6ded3;
+  --cb-cream: #faf7f2;
+  --cb-cream-dark: #f2ebe0;
+  --cb-surface: #ffffff;
 
-  --color-terracotta: #c85a32;
-  --color-terracotta-dark: #b04a24;
-  --color-terracotta-soft: #fbece6;
+  --cb-espresso: #1e1b18;
+  --cb-charcoal: #575049;
+  --cb-stone: #8a8178;
+  --cb-sand: #e6ded3;
 
-  --color-sage: #4a6b53;
-  --color-sage-dark: #3a5642;
-  --color-sage-soft: #ebf2ed;
+  --cb-terracotta: #c85a32;
+  --cb-terracotta-dark: #b04a24;
+  --cb-terracotta-soft: #fbece6;
 
-  --color-amber: #d9822b;
-  --color-amber-soft: #fdf3e7;
+  --cb-sage: #4a6b53;
+  --cb-sage-dark: #3a5642;
+  --cb-sage-soft: #ebf2ed;
 
-  --color-danger: #c23b3b;
-  --color-danger-soft: #fdecec;
+  --cb-amber: #d9822b;
+  --cb-amber-soft: #fdf3e7;
 
-  /* Typography */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --cb-danger: #c23b3b;
+  --cb-danger-soft: #fdecec;
 
-  /* Shadows */
   --shadow-card: 0 2px 12px -2px rgba(30, 27, 24, 0.06), 0 1px 3px 0 rgba(30, 27, 24, 0.04);
   --shadow-card-hover: 0 12px 28px -6px rgba(30, 27, 24, 0.12), 0 4px 10px -2px rgba(30, 27, 24, 0.05);
 }
 
+:root.dark,
+:root[data-theme="dark"],
+html.dark {
+  color-scheme: dark;
+
+  --cb-cream: #161311;
+  --cb-cream-dark: #221d1a;
+  --cb-surface: #27211d;
+
+  --cb-espresso: #f5efe6;
+  --cb-charcoal: #cbbeb0;
+  --cb-stone: #998c7f;
+  --cb-sand: #3b332d;
+
+  --cb-terracotta: #df6f46;
+  --cb-terracotta-dark: #c85a32;
+  --cb-terracotta-soft: #3d2219;
+
+  --cb-sage: #6b9676;
+  --cb-sage-dark: #537c5e;
+  --cb-sage-soft: #1d2d22;
+
+  --cb-amber: #e89c45;
+  --cb-amber-soft: #372917;
+
+  --cb-danger: #eb6b6b;
+  --cb-danger-soft: #3b1d1d;
+
+  --shadow-card: 0 2px 12px -2px rgba(0, 0, 0, 0.35), 0 1px 3px 0 rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 12px 28px -6px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+}
+
+@theme inline {
+  --color-cream: var(--cb-cream);
+  --color-cream-dark: var(--cb-cream-dark);
+  --color-surface: var(--cb-surface);
+
+  --color-espresso: var(--cb-espresso);
+  --color-charcoal: var(--cb-charcoal);
+  --color-stone: var(--cb-stone);
+  --color-sand: var(--cb-sand);
+
+  --color-terracotta: var(--cb-terracotta);
+  --color-terracotta-dark: var(--cb-terracotta-dark);
+  --color-terracotta-soft: var(--cb-terracotta-soft);
+
+  --color-sage: var(--cb-sage);
+  --color-sage-dark: var(--cb-sage-dark);
+  --color-sage-soft: var(--cb-sage-soft);
+
+  --color-amber: var(--cb-amber);
+  --color-amber-soft: var(--cb-amber-soft);
+
+  --color-danger: var(--cb-danger);
+  --color-danger-soft: var(--cb-danger-soft);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+}
+
 html {
   scroll-behavior: smooth;
+  background-color: var(--cb-cream);
+  color: var(--cb-espresso);
 }
 
 body {
-  background-color: var(--color-cream);
-  color: var(--color-espresso);
+  background-color: var(--cb-cream);
+  color: var(--cb-espresso);
   font-family: var(--font-sans);
+  transition: background-color 150ms ease, color 150ms ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

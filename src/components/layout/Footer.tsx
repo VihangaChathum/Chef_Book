@@ -1,9 +1,40 @@
+"use client";
+
 import Link from "next/link";
-import { FOOTER_SECTIONS, SITE_CONFIG } from "@/lib/constants";
+import { usePreferences } from "@/components/providers/PreferencesProvider";
 import { Container } from "@/components/ui";
+import { SITE_CONFIG } from "@/lib/constants";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { t } = usePreferences();
+
+  const footerSections = [
+    {
+      title: t.footer.explore,
+      links: [
+        { label: t.nav.discover, href: "/recipes" },
+        { label: t.footer.aiDiscovery, href: "/ai" },
+        { label: t.footer.tagAssistant, href: "/ai/tags" },
+      ],
+    },
+    {
+      title: t.footer.kitchen,
+      links: [
+        { label: t.nav.myRecipes, href: "/my-recipes" },
+        { label: t.nav.createRecipe, href: "/recipes/new" },
+        { label: t.nav.messages, href: "/messages" },
+      ],
+    },
+    {
+      title: t.footer.account,
+      links: [
+        { label: t.nav.profile, href: "/profile" },
+        { label: t.nav.login, href: "/login" },
+        { label: t.footer.register, href: "/register" },
+      ],
+    },
+  ];
 
   return (
     <footer className="border-t border-sand bg-cream-dark/50">
@@ -35,11 +66,11 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-charcoal">
-              {SITE_CONFIG.description}
+              {t.footer.description}
             </p>
           </div>
 
-          {FOOTER_SECTIONS.map((section) => (
+          {footerSections.map((section) => (
             <div key={section.title}>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-stone">
                 {section.title}
@@ -62,10 +93,9 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-sand pt-6 text-xs text-stone sm:flex-row sm:items-center">
           <p>
-            &copy; {currentYear} {SITE_CONFIG.name}. Built as an undergraduate
-            portfolio project.
+            &copy; {currentYear} {SITE_CONFIG.name}. {t.footer.copyright}
           </p>
-          <p>Crafted with Next.js, TypeScript, and Tailwind CSS.</p>
+          <p>{t.footer.craftedWith}</p>
         </div>
       </Container>
     </footer>

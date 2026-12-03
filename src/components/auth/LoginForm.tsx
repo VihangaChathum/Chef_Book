@@ -69,6 +69,7 @@ export function LoginForm() {
       }
 
       setSuccessMessage("Signed in! Redirecting to your kitchen profile...");
+      window.dispatchEvent(new Event("chef_book_auth_changed"));
       router.push(redirectTo);
       router.refresh();
     } catch {

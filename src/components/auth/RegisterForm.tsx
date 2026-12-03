@@ -93,6 +93,7 @@ export function RegisterForm() {
       }
 
       setSuccessMessage("Welcome to Chef_Book! Redirecting to your profile...");
+      window.dispatchEvent(new Event("chef_book_auth_changed"));
       router.push("/profile");
       router.refresh();
     } catch {

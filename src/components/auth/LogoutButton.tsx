@@ -25,6 +25,7 @@ export function LogoutButton({ onError }: LogoutButtonProps) {
         return;
       }
 
+      window.dispatchEvent(new Event("chef_book_auth_changed"));
       router.push("/login");
       router.refresh();
     } catch {

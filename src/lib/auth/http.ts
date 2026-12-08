@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { AuthAppError } from "./errors";
+import { AuthAppError } from "./errors.ts";
 
 export async function parseJsonBody(request: Request): Promise<unknown> {
   try {

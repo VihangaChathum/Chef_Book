@@ -27,8 +27,15 @@ export function Navbar() {
 
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname();
+  const [menuPathname, setMenuPathname] = useState(pathname);
   const router = useRouter();
   const { theme, toggleTheme, locale, setLocale, t } = usePreferences();
+
+  if (pathname !== menuPathname) {
+    setMenuPathname(pathname);
+    setMobileMenuOpen(false);
+    setProfileMenuOpen(false);
+  }
 
   const navLinks = [
     { label: t.nav.discover, href: "/recipes" },
@@ -91,13 +98,9 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    void refreshAuthState();
+    const timer = window.setTimeout(() => void refreshAuthState(), 0);
+    return () => window.clearTimeout(timer);
   }, [pathname, refreshAuthState]);
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setProfileMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     function handleAuthChanged() {

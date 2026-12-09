@@ -46,29 +46,27 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
 
   useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === "dark" || savedTheme === "light") {
-        setThemeState(savedTheme);
-        applyThemeToDocument(savedTheme);
-      } else if (
-        window.matchMedia &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches
-      ) {
-        setThemeState("dark");
-        applyThemeToDocument("dark");
-      } else {
-        applyThemeToDocument("light");
-      }
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        const initialTheme =
+          savedTheme === "dark" || savedTheme === "light"
+            ? savedTheme
+            : window.matchMedia?.("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        setThemeState(initialTheme);
+        applyThemeToDocument(initialTheme);
 
-      const savedLocale = localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (isSupportedLocale(savedLocale)) {
-        setLocaleState(savedLocale);
-        document.documentElement.lang = savedLocale;
+        const savedLocale = localStorage.getItem(LOCALE_STORAGE_KEY);
+        if (isSupportedLocale(savedLocale)) {
+          setLocaleState(savedLocale);
+          document.documentElement.lang = savedLocale;
+        }
+      } catch {
+        // Ignore storage access errors in restricted environments.
       }
-    } catch {
-      // Ignore storage access errors in restricted environments.
-    }
+    });
 
     function handleStorage(event: StorageEvent) {
       if (
@@ -88,6 +86,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener("storage", handleStorage);
     return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("storage", handleStorage);
     };
   }, []);

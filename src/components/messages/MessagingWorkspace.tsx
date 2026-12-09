@@ -133,30 +133,41 @@ export function MessagingWorkspace() {
 
   useEffect(() => {
     const q = userSearch.trim();
-    if (!q || !currentUserId) {
-      setSearchResults([]);
-      return;
-    }
+    if (!q || !currentUserId) return;
 
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       setIsSearchingUsers(true);
       try {
         const res = await fetch(
           `/api/profiles?q=${encodeURIComponent(q)}`,
-          { cache: "no-store" },
+          { cache: "no-store", signal: controller.signal },
         );
         if (!res.ok) return;
         const payload = (await res.json()) as {
           profiles?: AuthorProfileSummary[];
         };
-        setSearchResults(payload.profiles ?? []);
+        if (!controller.signal.aborted) {
+          setSearchResults(payload.profiles ?? []);
+        }
+      } catch {
+        if (!controller.signal.aborted) setSearchResults([]);
       } finally {
-        setIsSearchingUsers(false);
+        if (!controller.signal.aborted) setIsSearchingUsers(false);
       }
     }, 250);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [userSearch, currentUserId]);
+
+  function updateUserSearch(value: string) {
+    setUserSearch(value);
+    setSearchResults([]);
+    setIsSearchingUsers(false);
+  }
 
   async function handleSendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -244,7 +255,7 @@ export function MessagingWorkspace() {
                   placeholder="Find a cook by username..."
                   aria-label="Find a cook to message"
                   value={userSearch}
-                  onChange={(e) => setUserSearch(e.target.value)}
+                  onChange={(e) => updateUserSearch(e.target.value)}
                 />
 
                 {isSearchingUsers && (
@@ -264,8 +275,7 @@ export function MessagingWorkspace() {
                             onClick={() => {
                               setSelectedPartnerId(profile.id);
                               setSelectedPartnerInfo(profile);
-                              setUserSearch("");
-                              setSearchResults([]);
+                              updateUserSearch("");
                             }}
                             className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm hover:bg-cream-dark/60 cursor-pointer"
                           >

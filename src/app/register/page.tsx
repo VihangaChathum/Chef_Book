@@ -9,7 +9,6 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <AuthCardShell
-      badge="Join the Kitchen"
       title="Create your Chef_Book account"
       subtitle="Set up your cook profile and start building your culinary identity."
       footerText="Already have an account?"

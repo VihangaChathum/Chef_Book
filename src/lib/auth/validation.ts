@@ -3,6 +3,9 @@ import { AuthAppError } from "./errors.ts";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,30}$/;
 
+export const SIGN_UP_PASSWORD_REQUIREMENTS =
+  "Use at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a symbol.";
+
 export interface SignUpInput {
   email: string;
   password: string;
@@ -40,22 +43,19 @@ function normalizeEmail(value: unknown): string {
   return email;
 }
 
-function validatePassword(value: unknown): string {
-  if (typeof value !== "string" || value.length < 8) {
-    throw new AuthAppError(
-      "Password must be at least 8 characters long.",
-      400,
-      "BAD_REQUEST",
-    );
+export function getSignUpPasswordError(password: string): string | undefined {
+  if (password.length > 128) {
+    return "Password must be 128 characters or fewer.";
   }
-  if (value.length > 128) {
-    throw new AuthAppError(
-      "Password must be 128 characters or fewer.",
-      400,
-      "BAD_REQUEST",
-    );
+  if (
+    [...password].length < 8 ||
+    !/\p{Lu}/u.test(password) ||
+    !/\p{Ll}/u.test(password) ||
+    !/\p{Nd}/u.test(password) ||
+    !/[\p{P}\p{S}]/u.test(password)
+  ) {
+    return SIGN_UP_PASSWORD_REQUIREMENTS;
   }
-  return value;
 }
 
 export function validateUsername(value: unknown): string {
@@ -97,7 +97,11 @@ function validateSafeUrl(value: string): string {
 export function validateSignUpInput(raw: unknown): SignUpInput {
   const body = asNonEmptyRecord(raw);
   const email = normalizeEmail(body.email);
-  const password = validatePassword(body.password);
+  const password = typeof body.password === "string" ? body.password : "";
+  const passwordError = getSignUpPasswordError(password);
+  if (passwordError) {
+    throw new AuthAppError(passwordError, 400, "BAD_REQUEST");
+  }
   const username = validateUsername(body.username);
 
   let fullName: string | null = null;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Alert, Badge, Button, Card, Container, Input } from "@/components/ui";
+import { Alert, Button, Card, Container, Input } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { AuthorProfileSummary, MessageWithProfiles } from "@/types/database";
 
@@ -338,9 +338,9 @@ export function MessagingWorkspace() {
                                 {label}
                               </span>
                               {conv.unreadCount > 0 && (
-                                <Badge tone="terracotta">
+                                <span className="shrink-0 text-xs font-medium text-charcoal">
                                   {conv.unreadCount} new
-                                </Badge>
+                                </span>
                               )}
                             </div>
                             <p className="mt-1 truncate text-xs text-charcoal">

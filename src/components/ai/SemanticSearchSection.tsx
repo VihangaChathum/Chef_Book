@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Alert, Badge, Button, Card, CardContent, Input } from "@/components/ui";
+import { Alert, Button, Card, CardContent, Input } from "@/components/ui";
 import type { RecipeDifficulty, RecipeRow } from "@/types/database";
 
 type SearchRecipeItem = RecipeRow & { similarity?: number };
@@ -77,9 +77,6 @@ export function SemanticSearchSection() {
       <CardContent className="space-y-5 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <Badge tone="terracotta" className="mb-2">
-              Natural Language Search
-            </Badge>
             <h2 className="font-display text-2xl font-bold text-espresso">
               AI-Powered Recipe Search
             </h2>
@@ -92,15 +89,11 @@ export function SemanticSearchSection() {
             </p>
           </div>
           {searchMeta && (
-            <Badge
-              tone={
-                searchMeta.mode === "semantic_pgvector" ? "sage" : "neutral"
-              }
-            >
+            <p className="text-xs font-medium text-charcoal">
               {searchMeta.mode === "semantic_pgvector"
                 ? "Semantic pgvector Match"
                 : "Keyword Fallback"}
-            </Badge>
+            </p>
           )}
         </div>
 
@@ -209,14 +202,12 @@ export function SemanticSearchSection() {
                 className="flex flex-col justify-between rounded-2xl border border-sand bg-cream/30 p-4 transition-colors hover:border-terracotta/50 hover:bg-surface"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge tone="neutral" className="capitalize">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal">
+                    <span className="capitalize">
                       {recipe.category.replace(/-/g, " ")}
-                    </Badge>
+                    </span>
                     {typeof recipe.similarity === "number" && (
-                      <Badge tone="sage">
-                        {Math.round(recipe.similarity * 100)}% match
-                      </Badge>
+                      <span>{Math.round(recipe.similarity * 100)}% match</span>
                     )}
                   </div>
                   <h3 className="mt-3 font-display text-lg font-bold text-espresso">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Alert, Badge, Button, Card, CardContent, Input } from "@/components/ui";
+import { Alert, Button, Card, CardContent, Input } from "@/components/ui";
 
 export function IngredientAssistantSection() {
   const [ingredientsText, setIngredientsText] = useState("");
@@ -79,9 +79,6 @@ export function IngredientAssistantSection() {
     <Card>
       <CardContent className="space-y-5 p-6 sm:p-8">
         <div>
-          <Badge tone="amber" className="mb-2">
-            AI Culinary Assistant
-          </Badge>
           <h2 className="font-display text-2xl font-bold text-espresso">
             Ingredient-Based Recipe Ideas
           </h2>
@@ -128,7 +125,7 @@ export function IngredientAssistantSection() {
         {result && (
           <div className="space-y-3 rounded-2xl border border-amber/30 bg-amber-soft/40 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge tone="amber">AI-Generated Suggestion</Badge>
+              <p className="text-sm font-semibold text-espresso">AI-generated suggestion</p>
               <span className="text-xs text-stone">{result.disclaimer}</span>
             </div>
             <div className="whitespace-pre-line text-sm leading-relaxed text-espresso">

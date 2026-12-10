@@ -51,7 +51,6 @@ export interface TranslationDictionary {
     categories: string;
     homeCooks: string;
     growing: string;
-    editorsTable: string;
     browseDishes: string;
   };
   sections: {
@@ -119,7 +118,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       categories: "Categories",
       homeCooks: "Home Cooks",
       growing: "Growing",
-      editorsTable: "Editor's Table",
       browseDishes: "Browse Dishes",
     },
     sections: {
@@ -188,7 +186,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       categories: "වර්ග",
       homeCooks: "සාමාජිකයින්",
       growing: "වර්ධනය වේ",
-      editorsTable: "සංස්කාරක තේරීම",
       browseDishes: "ආහාර බලන්න",
     },
     sections: {
@@ -257,7 +254,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       categories: "வகைகள்",
       homeCooks: "சமையலர்கள்",
       growing: "வளர்கிறது",
-      editorsTable: "ஆசிரியர் தேர்வு",
       browseDishes: "உணவுகளை பார்",
     },
     sections: {
@@ -326,7 +322,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       categories: "Categorías",
       homeCooks: "Cocineros",
       growing: "Creciendo",
-      editorsTable: "Selección del Editor",
       browseDishes: "Ver Platos",
     },
     sections: {
@@ -395,7 +390,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       categories: "Catégories",
       homeCooks: "Cuisiniers",
       growing: "En hausse",
-      editorsTable: "Choix de l'Éditeur",
       browseDishes: "Voir les Plats",
     },
     sections: {

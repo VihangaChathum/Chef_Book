@@ -3,19 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Badge, Button, Card, CardContent, Container } from "@/components/ui";
+import { Alert, Button, Card, CardContent, Container } from "@/components/ui";
 import { RECIPE_CATEGORIES } from "@/lib/recipes/validation";
-import type { RecipeDifficulty, RecipeWithAuthor } from "@/types/database";
+import type { RecipeWithAuthor } from "@/types/database";
 
 export interface RecipeDetailViewProps {
   recipeId: string;
 }
-
-const DIFFICULTY_TONE: Record<RecipeDifficulty, "sage" | "amber" | "terracotta"> = {
-  easy: "sage",
-  medium: "amber",
-  hard: "terracotta",
-};
 
 function getCategoryLabel(slug: string): string {
   return (
@@ -231,13 +225,11 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
 
         {/* Header & Meta */}
         <header className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="neutral">{getCategoryLabel(recipe.category)}</Badge>
-            <Badge tone={DIFFICULTY_TONE[recipe.difficulty]} className="capitalize">
-              {recipe.difficulty}
-            </Badge>
-            {!recipe.is_published && <Badge tone="amber">Draft</Badge>}
-          </div>
+          <p className="text-sm font-medium text-charcoal">
+            {getCategoryLabel(recipe.category)}{" · "}
+            <span className="capitalize">{recipe.difficulty}</span>
+            {!recipe.is_published && " · Draft"}
+          </p>
 
           <h1 className="font-display text-3xl font-bold tracking-tight text-espresso sm:text-4xl">
             {recipe.title}
@@ -327,16 +319,9 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
               <h2 className="font-display text-xl font-bold text-espresso">
                 Step-by-Step Instructions
               </h2>
-              <ol className="mt-4 space-y-4">
+              <ol className="mt-4 list-decimal space-y-4 pl-5 text-sm leading-relaxed text-charcoal marker:font-semibold">
                 {instructions.map((step, idx) => (
-                  <li key={idx} className="flex items-start gap-3.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta-soft text-xs font-bold text-terracotta-dark">
-                      {idx + 1}
-                    </span>
-                    <p className="pt-0.5 text-sm leading-relaxed text-charcoal">
-                      {step}
-                    </p>
-                  </li>
+                  <li key={idx} className="pl-1">{step}</li>
                 ))}
               </ol>
             </CardContent>

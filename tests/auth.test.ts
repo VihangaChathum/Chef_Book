@@ -71,38 +71,44 @@ function createMockSupabase(options: {
 test("validateSignUpInput normalizes email and validates fields", () => {
   const result = validateSignUpInput({
     email: "  Chef@Example.com ",
-    password: "securePassword123",
+    password: "Chef123!",
     username: "chef_maya",
     fullName: " Maya Lin ",
   });
 
   assert.deepEqual(result, {
     email: "chef@example.com",
-    password: "securePassword123",
+    password: "Chef123!",
     username: "chef_maya",
     fullName: "Maya Lin",
   });
 });
 
 test("validateSignUpInput rejects weak passwords and invalid usernames", () => {
-  assert.throws(
-    () =>
-      validateSignUpInput({
-        email: "chef@example.com",
-        password: "short",
-        username: "chef_maya",
-      }),
-    (err: unknown) => err instanceof AuthAppError && err.status === 400,
-  );
+  for (const password of ["Che123!", "chef123!", "CHEF123!", "Chefabc!", "Chef123 "]) {
+    assert.throws(
+      () =>
+        validateSignUpInput({
+          email: "chef@example.com",
+          password,
+          username: "chef_maya",
+        }),
+      {
+        status: 400,
+        message: /uppercase letter.*lowercase letter.*number.*symbol/,
+      },
+      `Expected ${JSON.stringify(password)} to fail the password rules`,
+    );
+  }
 
   assert.throws(
     () =>
       validateSignUpInput({
         email: "chef@example.com",
-        password: "securePassword123",
+        password: "Chef123!",
         username: "invalid-user!",
       }),
-    (err: unknown) => err instanceof AuthAppError && err.status === 400,
+    { status: 400, message: /Username must be/ },
   );
 });
 

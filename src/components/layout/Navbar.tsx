@@ -85,7 +85,7 @@ export function Navbar() {
           setUnreadCount(total);
         }
       } catch {
-        // Non-blocking badge count fetch
+        // Let navigation load if the unread count is unavailable.
       }
 
       return nextState;
@@ -330,7 +330,7 @@ export function Navbar() {
                 }
                 title={authState ? t.nav.profileMenu : t.nav.loginToViewProfile}
                 className={cn(
-                  "relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40",
+                  "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40",
                   authState
                     ? "border-terracotta/50 bg-terracotta-soft text-terracotta-dark hover:bg-terracotta-soft/80"
                     : "border-sand bg-surface text-espresso hover:bg-cream-dark/60",
@@ -359,13 +359,6 @@ export function Navbar() {
                     <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                   </svg>
-                )}
-
-                {authState && unreadCount > 0 && (
-                  <span
-                    className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-terracotta ring-2 ring-cream"
-                    aria-hidden="true"
-                  />
                 )}
               </button>
 
@@ -430,27 +423,23 @@ export function Navbar() {
                       href="/notifications"
                       role="menuitem"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm font-medium text-charcoal transition-colors hover:bg-cream-dark hover:text-espresso"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-charcoal transition-colors hover:bg-cream-dark hover:text-espresso"
                     >
-                      <span className="flex items-center gap-3">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          className="h-4 w-4 text-stone"
-                          aria-hidden="true"
-                        >
-                          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-                        </svg>
-                        <span>{t.nav.notifications}</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className="h-4 w-4 text-stone"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                      </svg>
+                      <span>
+                        {t.nav.notifications}
+                        {unreadCount > 0 && ` (${unreadCount})`}
                       </span>
-                      {unreadCount > 0 && (
-                        <span className="rounded-full bg-terracotta px-2 py-0.5 text-[11px] font-semibold text-white">
-                          {unreadCount}
-                        </span>
-                      )}
                     </Link>
 
                     <button
@@ -486,7 +475,7 @@ export function Navbar() {
                         )}
                         <span>{t.nav.appearance}</span>
                       </span>
-                      <span className="rounded-full border border-sand bg-cream px-2 py-0.5 text-[11px] font-semibold text-espresso">
+                      <span className="text-xs font-medium text-charcoal">
                         {theme === "dark" ? t.nav.darkMode : t.nav.lightMode}
                       </span>
                     </button>

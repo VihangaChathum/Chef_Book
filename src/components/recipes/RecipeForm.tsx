@@ -405,8 +405,8 @@ export function RecipeForm({ mode, userId, initialRecipe }: RecipeFormProps) {
             <div className="space-y-3">
               {instructions.map((step, idx) => (
                 <div key={idx} className="flex items-start gap-3">
-                  <span className="mt-2.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta-soft text-xs font-bold text-terracotta-dark">
-                    {idx + 1}
+                  <span className="mt-2.5 w-7 shrink-0 text-right text-sm font-semibold text-charcoal">
+                    {idx + 1}.
                   </span>
                   <textarea
                     rows={2}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Alert, Badge, Button, Card, CardContent } from "@/components/ui";
+import { Alert, Button, Card, CardContent } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ReviewWithAuthor } from "@/types/database";
 import { ReviewImageUpload } from "./ReviewImageUpload";
@@ -213,9 +213,9 @@ export function RecipeReviewsSection({
             </p>
           </div>
           {averageRating !== null && (
-            <Badge tone="amber" className="px-3 py-1 text-sm font-bold">
+            <p className="text-sm font-bold text-espresso">
               ★ {averageRating} ({reviewCount})
-            </Badge>
+            </p>
           )}
         </div>
 

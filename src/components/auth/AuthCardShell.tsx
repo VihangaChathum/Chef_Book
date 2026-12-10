@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Badge, Card, CardContent, Container } from "@/components/ui";
+import { Card, CardContent, Container } from "@/components/ui";
 
 export interface AuthCardShellProps {
-  badge: string;
   title: string;
   subtitle: string;
   footerText: string;
@@ -13,7 +12,6 @@ export interface AuthCardShellProps {
 }
 
 export function AuthCardShell({
-  badge,
   title,
   subtitle,
   footerText,
@@ -25,9 +23,6 @@ export function AuthCardShell({
     <section className="py-12 sm:py-16 lg:py-20">
       <Container size="sm">
         <div className="mb-6 text-center">
-          <Badge tone="terracotta" className="mb-3">
-            {badge}
-          </Badge>
           <h1 className="font-display text-3xl font-bold tracking-tight text-espresso sm:text-4xl">
             {title}
           </h1>

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
-import { Badge, Button, Container, Input } from "@/components/ui";
+import { Button, Container, Input } from "@/components/ui";
 
 /**
  * Editorial hero section introducing Chef_Book with working recipe search.
@@ -103,21 +103,15 @@ export function HeroSection() {
 
           <div className="lg:col-span-5">
             <div className="relative mx-auto max-w-md rounded-3xl border border-sand bg-surface p-6 shadow-[var(--shadow-card-hover)] sm:p-7">
-              <div className="flex items-center justify-between">
-                <Badge tone="sage">{t.hero.editorsTable}</Badge>
-                <span className="text-xs font-medium text-stone">
-                  Prep 25 min &middot; 4 servings
-                </span>
-              </div>
+              <p className="text-xs font-medium text-charcoal">
+                Prep 25 min &middot; 4 servings
+              </p>
 
               <div className="mt-5 rounded-2xl bg-gradient-to-br from-terracotta-soft via-amber-soft to-sage-soft p-6">
                 <div className="flex h-36 flex-col justify-between rounded-xl border border-sand/60 bg-surface/85 p-4 backdrop-blur-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-terracotta-dark">
-                      Seasonal Feature
-                    </span>
-                    <span className="h-2.5 w-2.5 rounded-full bg-sage" />
-                  </div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-terracotta-dark">
+                    Seasonal Feature
+                  </p>
                   <div>
                     <p className="font-display text-xl font-bold text-espresso">
                       Heirloom Tomato &amp; Basil Galette

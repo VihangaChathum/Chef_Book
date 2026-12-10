@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import {
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -144,12 +143,9 @@ export function ProfileWorkspace() {
               )}
 
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-2xl font-bold text-espresso">
-                    {displayName}
-                  </h1>
-                  <Badge tone="sage">Verified Cook</Badge>
-                </div>
+                <h1 className="font-display text-2xl font-bold text-espresso">
+                  {displayName}
+                </h1>
                 <p className="text-sm font-medium text-charcoal">
                   @{profile.username}
                 </p>

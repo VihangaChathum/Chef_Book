@@ -1,6 +1,6 @@
 import type { RecipePreview } from "@/types/recipe";
 import { cn } from "@/lib/cn";
-import { Badge, Card, CardContent, CardFooter } from "@/components/ui";
+import { Card, CardContent, CardFooter } from "@/components/ui";
 
 export interface RecipeCardProps {
   recipe: RecipePreview;
@@ -11,15 +11,6 @@ const COVER_TONES: Record<RecipePreview["accentTone"], string> = {
   sage: "from-sage-soft via-cream to-cream-dark",
   amber: "from-amber-soft via-cream to-terracotta-soft",
   espresso: "from-cream-dark via-sand/60 to-sage-soft",
-};
-
-const DIFFICULTY_TONE: Record<
-  RecipePreview["difficulty"],
-  "sage" | "amber" | "terracotta"
-> = {
-  Easy: "sage",
-  Medium: "amber",
-  "Chef's Touch": "terracotta",
 };
 
 /**
@@ -38,21 +29,17 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
       {/* Stylized Editorial Cover Placeholder */}
       <div
         className={cn(
-          "relative flex h-40 flex-col justify-between bg-gradient-to-br p-4",
+          "flex h-40 flex-col justify-between bg-gradient-to-br p-4",
           COVER_TONES[recipe.accentTone],
         )}
       >
-        <div className="flex items-center justify-between gap-2">
-          <Badge tone="neutral" className="bg-surface/90 backdrop-blur-sm">
-            {recipe.category}
-          </Badge>
-          <Badge tone={DIFFICULTY_TONE[recipe.difficulty]}>
-            {recipe.difficulty}
-          </Badge>
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-espresso">
+          <span>{recipe.category}</span>
+          <span>{recipe.difficulty}</span>
         </div>
 
         <div className="flex items-center gap-3 text-xs font-medium text-espresso/80">
-          <span className="inline-flex items-center gap-1 rounded-full bg-surface/85 px-2.5 py-1 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -66,9 +53,7 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
             </svg>
             {recipe.prepTimeMinutes}m
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-surface/85 px-2.5 py-1 backdrop-blur-sm">
-            {recipe.servings} servings
-          </span>
+          <span>{recipe.servings} servings</span>
         </div>
       </div>
 

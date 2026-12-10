@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <AuthCardShell
-      badge="Welcome Back"
       title="Log in to Chef_Book"
       subtitle="Access your kitchen profile and personal culinary notes."
       footerText="New to Chef_Book?"

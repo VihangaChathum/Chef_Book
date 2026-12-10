@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Badge, Button } from "@/components/ui";
+import { Alert, Button } from "@/components/ui";
 
 export interface TagSuggestionWidgetProps {
   title: string;
@@ -123,23 +123,23 @@ export function TagSuggestionWidget({
               Suggested for review
             </span>
             {source && (
-              <Badge tone={source === "ai_model" ? "sage" : "neutral"}>
+              <span className="text-xs text-charcoal">
                 {source === "ai_model" ? "AI Suggested" : "Rule-Based Fallback"}
-              </Badge>
+              </span>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <ul className="space-y-1">
             {suggestedTags.map((tag) => (
-              <div
+              <li
                 key={tag}
-                className="inline-flex items-center gap-1.5 rounded-full border border-sand bg-surface px-3 py-1 text-xs font-medium text-espresso"
+                className="flex flex-wrap items-center gap-x-3 text-sm text-espresso"
               >
                 <span>#{tag}</span>
                 <button
                   type="button"
                   aria-label={`Accept tag ${tag}`}
                   onClick={() => handleAccept(tag)}
-                  className="rounded-full bg-sage-soft px-1.5 py-0.5 text-[11px] font-bold text-sage-dark hover:bg-sage hover:text-white cursor-pointer"
+                  className="cursor-pointer py-1 text-xs font-semibold text-sage-dark hover:underline"
                 >
                   Accept
                 </button>
@@ -147,13 +147,13 @@ export function TagSuggestionWidget({
                   type="button"
                   aria-label={`Reject tag ${tag}`}
                   onClick={() => handleReject(tag)}
-                  className="rounded-full bg-danger-soft px-1.5 py-0.5 text-[11px] font-bold text-danger hover:bg-danger hover:text-white cursor-pointer"
+                  className="cursor-pointer py-1 text-xs font-semibold text-danger hover:underline"
                 >
                   Reject
                 </button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
 
@@ -164,9 +164,9 @@ export function TagSuggestionWidget({
         {selectedTags.length === 0 ? (
           <p className="mt-1 text-xs text-stone">No tags accepted yet.</p>
         ) : (
-          <div className="mt-2 flex flex-wrap gap-2">
+          <ul className="mt-2 space-y-1">
             {selectedTags.map((tag) => (
-              <Badge key={tag} tone="terracotta" className="gap-1.5">
+              <li key={tag} className="flex items-center gap-3 text-sm text-espresso">
                 <span>#{tag}</span>
                 <button
                   type="button"
@@ -174,13 +174,13 @@ export function TagSuggestionWidget({
                   onClick={() =>
                     onChangeTags(selectedTags.filter((t) => t !== tag))
                   }
-                  className="font-bold hover:opacity-70 cursor-pointer"
+                  className="cursor-pointer py-1 text-xs font-semibold text-danger hover:underline"
                 >
-                  &times;
+                  Remove
                 </button>
-              </Badge>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </div>

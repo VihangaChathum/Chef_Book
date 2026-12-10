@@ -102,8 +102,8 @@ export function LikeButton({ recipeId }: LikeButtonProps) {
           />
         </svg>
         <span>{liked ? "Liked" : "Like"}</span>
-        <span className="rounded-full bg-black/10 px-2 py-0.5 text-xs font-bold">
-          {isLoading ? "…" : likeCount}
+        <span className="text-xs font-semibold">
+          {isLoading ? "…" : `(${likeCount})`}
         </span>
       </Button>
       {errorMessage && (

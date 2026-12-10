@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card, CardContent, CardFooter } from "@/components/ui";
+import { Card, CardContent, CardFooter } from "@/components/ui";
 import { RECIPE_CATEGORIES } from "@/lib/recipes/validation";
 import type { RecipeDifficulty, RecipeWithAuthor } from "@/types/database";
 
@@ -7,12 +7,6 @@ export interface RecipeCardProps {
   recipe: RecipeWithAuthor;
   showEditAction?: boolean;
 }
-
-const DIFFICULTY_TONE: Record<RecipeDifficulty, "sage" | "amber" | "terracotta"> = {
-  easy: "sage",
-  medium: "amber",
-  hard: "terracotta",
-};
 
 const DIFFICULTY_LABEL: Record<RecipeDifficulty, string> = {
   easy: "Easy",
@@ -46,7 +40,7 @@ export function RecipeCard({ recipe, showEditAction = false }: RecipeCardProps) 
     <Card interactive className="flex h-full flex-col overflow-hidden">
       <Link
         href={`/recipes/${recipe.id}`}
-        className="group relative block h-48 overflow-hidden bg-gradient-to-br from-terracotta-soft via-cream-dark to-sage-soft"
+        className="group block h-48 overflow-hidden bg-gradient-to-br from-terracotta-soft via-cream-dark to-sage-soft"
       >
         {recipe.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -62,26 +56,16 @@ export function RecipeCard({ recipe, showEditAction = false }: RecipeCardProps) 
             </span>
           </div>
         )}
-
-        <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-1.5">
-          <Badge tone="neutral" className="bg-surface/90 capitalize backdrop-blur-sm">
-            {getCategoryLabel(recipe.category)}
-          </Badge>
-          <div className="flex items-center gap-1.5">
-            {!recipe.is_published && (
-              <Badge tone="amber" className="bg-amber-soft/95">
-                Draft
-              </Badge>
-            )}
-            <Badge tone={DIFFICULTY_TONE[recipe.difficulty]}>
-              {DIFFICULTY_LABEL[recipe.difficulty]}
-            </Badge>
-          </div>
-        </div>
       </Link>
 
       <CardContent className="flex flex-1 flex-col justify-between gap-3">
         <div>
+          <p className="mb-1 text-xs font-medium text-charcoal">
+            <span className="capitalize">{getCategoryLabel(recipe.category)}</span>
+            {" · "}
+            {DIFFICULTY_LABEL[recipe.difficulty]}
+            {!recipe.is_published && " · Draft"}
+          </p>
           <Link href={`/recipes/${recipe.id}`}>
             <h3 className="font-display text-lg font-bold leading-snug text-espresso transition-colors hover:text-terracotta">
               {recipe.title}

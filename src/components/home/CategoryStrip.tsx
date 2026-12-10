@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
-import { Badge, Card, CardContent, Container } from "@/components/ui";
+import { Card, CardContent, Container } from "@/components/ui";
 import { RECIPE_CATEGORIES } from "@/lib/constants";
 
 /**
@@ -42,7 +42,9 @@ export function CategoryStrip() {
                       <h3 className="font-display text-lg font-bold text-espresso">
                         {category.label}
                       </h3>
-                      <Badge tone="neutral">{category.recipeCount} recipes</Badge>
+                      <span className="text-xs text-charcoal">
+                        {category.recipeCount} recipes
+                      </span>
                     </div>
                     <p className="mt-2 text-sm leading-relaxed text-charcoal">
                       {category.description}

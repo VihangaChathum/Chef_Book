@@ -3,6 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Input } from "@/components/ui";
+import {
+  getSignUpPasswordError,
+  SIGN_UP_PASSWORD_REQUIREMENTS,
+} from "@/lib/auth/validation";
 
 interface RegisterFieldErrors {
   username?: string;
@@ -40,8 +44,9 @@ export function RegisterForm() {
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       errors.email = "Please enter a valid email address.";
     }
-    if (password.length < 8) {
-      errors.password = "Password must be at least 8 characters long.";
+    const passwordError = getSignUpPasswordError(password);
+    if (passwordError) {
+      errors.password = passwordError;
     }
     if (confirmPassword !== password) {
       errors.confirmPassword = "Passwords do not match.";
@@ -153,7 +158,7 @@ export function RegisterForm() {
         name="password"
         type="password"
         label="Password"
-        placeholder="At least 8 characters"
+        hint={SIGN_UP_PASSWORD_REQUIREMENTS}
         autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { usePreferences } from "@/components/providers/PreferencesProvider";
 import {
   Alert,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -90,7 +89,7 @@ export function NotificationsWorkspace() {
           </div>
           <div className="flex items-center gap-2">
             {totalUnread > 0 && (
-              <Badge tone="terracotta">{totalUnread} unread</Badge>
+              <p className="text-sm text-charcoal">{totalUnread} unread</p>
             )}
             <Link href="/messages">
               <Button variant="outline" size="sm">
@@ -154,9 +153,9 @@ export function NotificationsWorkspace() {
                           {name}
                         </span>
                         {conv.unreadCount > 0 && (
-                          <Badge tone="terracotta">
+                          <span className="text-xs font-medium text-charcoal">
                             {conv.unreadCount} new
-                          </Badge>
+                          </span>
                         )}
                       </div>
                       <p className="truncate text-sm text-charcoal">

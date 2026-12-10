@@ -30,10 +30,6 @@ export function HeroSection() {
       <Container>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <Badge tone="terracotta" className="mb-5">
-              {t.hero.badge}
-            </Badge>
-
             <h1 className="font-display text-4xl font-bold tracking-tight text-espresso sm:text-5xl lg:text-6xl">
               {t.hero.titleStart}{" "}
               <span className="text-terracotta">{t.hero.titleHighlight}</span>

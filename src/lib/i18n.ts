@@ -40,7 +40,6 @@ export interface TranslationDictionary {
     closeMenu: string;
   };
   hero: {
-    badge: string;
     titleStart: string;
     titleHighlight: string;
     subtitle: string;
@@ -108,7 +107,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       closeMenu: "Close menu",
     },
     hero: {
-      badge: "Community Recipe Journal",
       titleStart: "Every great meal starts with a",
       titleHighlight: "shared recipe.",
       subtitle:
@@ -178,7 +176,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       closeMenu: "මෙනුව වසන්න",
     },
     hero: {
-      badge: "ප්‍රජා වට්ටෝරු සඟරාව",
       titleStart: "සෑම රසවත් ආහාරයක්ම ආරම්භ වන්නේ",
       titleHighlight: "බෙදාගත් වට්ටෝරුවකිනි.",
       subtitle:
@@ -248,7 +245,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       closeMenu: "மெனுவை மூடு",
     },
     hero: {
-      badge: "சமூக சமையல் இதழ்",
       titleStart: "ஒவ்வொரு சிறந்த உணவும் தொடங்குவது",
       titleHighlight: "பகிரப்பட்ட செய்முறையில்தான்.",
       subtitle:
@@ -318,7 +314,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       closeMenu: "Cerrar menú",
     },
     hero: {
-      badge: "Revista Culinaria Comunitaria",
       titleStart: "Cada gran comida comienza con una",
       titleHighlight: "receta compartida.",
       subtitle:
@@ -388,7 +383,6 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       closeMenu: "Fermer le menu",
     },
     hero: {
-      badge: "Journal Culinaire Communautaire",
       titleStart: "Chaque bon repas commence par une",
       titleHighlight: "recette partagée.",
       subtitle:

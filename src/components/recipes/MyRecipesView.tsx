@@ -114,9 +114,13 @@ export function MyRecipesView() {
           </Link>
         </div>
 
-        {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
+        <p role="status" className="sr-only">
+          {isLoading ? "Loading your recipes" : !errorMessage && `${pagination.total} recipes in your cookbook`}
+        </p>
 
-        {isLoading ? (
+        {errorMessage ? (
+          <Alert tone="error">{errorMessage}</Alert>
+        ) : isLoading ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, idx) => (
               <div

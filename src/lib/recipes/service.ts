@@ -206,7 +206,10 @@ export async function listRecipes(
   }
 
   const { column, ascending } = getSortConfig(query.sort);
-  builder = builder.order(column, { ascending, nullsFirst: false });
+  // Equal times, titles and timestamps must keep their order across pages.
+  builder = builder
+    .order(column, { ascending, nullsFirst: false })
+    .order("id", { ascending: true });
 
   const from = (query.page - 1) * query.limit;
   const to = from + query.limit - 1;

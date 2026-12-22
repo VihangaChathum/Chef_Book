@@ -45,6 +45,7 @@ function createMockRecipeClient(options?: {
   singleRecipe?: RecipeRow | null;
   listRows?: RecipeRow[];
   totalCount?: number;
+  onOrder?: (column: string, ascending: boolean) => void;
   onInsert?: (values: unknown) => void;
   onStorageRemove?: (bucket: string, paths: string[]) => void;
 }): RecipeSupabaseClient {
@@ -64,6 +65,7 @@ function createMockRecipeClient(options?: {
       return filterBuilder;
     },
     order(col: string, opts: { ascending: boolean; nullsFirst?: boolean }) {
+      options?.onOrder?.(col, opts.ascending);
       recordedFilters.push({ op: "order", args: [col, opts] });
       return filterBuilder;
     },
@@ -321,4 +323,20 @@ test("deleteRecipe enforces ownership and removes storage image", async () => {
   assert.equal(deleted.deletedId, RECIPE_ID);
   assert.equal(removedBucket, "recipe-images");
   assert.deepEqual(removedPaths, [`${OWNER_ID}/pasta.jpg`]);
+});
+
+test("discovery sorts break ties by recipe ID for stable pages", async () => {
+  for (const [sort, column, ascending] of [
+    ["cook_time_asc", "cook_time_minutes", true],
+    ["cook_time_desc", "cook_time_minutes", false],
+    ["title_desc", "title", false],
+    ["newest", "created_at", false],
+  ] as const) {
+    const order: [string, boolean][] = [];
+    const client = createMockRecipeClient({
+      onOrder: (field, direction) => order.push([field, direction]),
+    });
+    await listRecipes(client, parseRecipeListQuery(new URLSearchParams({ sort })));
+    assert.deepEqual(order, [[column, ascending], ["id", true]]);
+  }
 });

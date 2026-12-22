@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, CardContent, Container } from "@/components/ui";
+import { CookingSteps } from "./CookingSteps";
 import { IngredientList } from "./IngredientList";
 import { RECIPE_CATEGORIES } from "@/lib/recipes/validation";
 import type { RecipeWithAuthor } from "@/types/database";
@@ -316,11 +317,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
               <h2 className="font-display text-xl font-bold text-espresso">
                 Step-by-Step Instructions
               </h2>
-              <ol className="mt-4 list-decimal space-y-4 pl-5 text-sm leading-relaxed text-charcoal marker:font-semibold">
-                {instructions.map((step, idx) => (
-                  <li key={idx} className="pl-1">{step}</li>
-                ))}
-              </ol>
+              <CookingSteps key={recipe.id} steps={instructions} />
             </CardContent>
           </Card>
         </div>

@@ -43,6 +43,7 @@ export function RecipeDiscoveryView() {
     total: 0,
     totalPages: 1,
   });
+  const [retry, setRetry] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -92,7 +93,7 @@ export function RecipeDiscoveryView() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [loadRecipes]);
+  }, [loadRecipes, retry]);
 
   function handleFilterChange(next: RecipeFilterValues) {
     setFilters(next);
@@ -128,9 +129,20 @@ export function RecipeDiscoveryView() {
           onReset={() => handleFilterChange(DEFAULT_FILTERS)}
         />
 
-        {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
+        <p role="status" className="text-sm text-charcoal">
+          {isLoading
+            ? "Searching recipes…"
+            : !errorMessage && `${pagination.total} recipe${pagination.total === 1 ? "" : "s"} found`}
+        </p>
 
-        {isLoading ? (
+        {errorMessage ? (
+          <Alert tone="error">
+            {errorMessage}
+            <Button className="ml-3" size="sm" variant="outline" onClick={() => setRetry(retry + 1)}>
+              Try again
+            </Button>
+          </Alert>
+        ) : isLoading ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div

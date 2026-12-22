@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Alert, Button, Container } from "@/components/ui";
 import type { RecipeWithAuthor } from "@/types/database";
+import { parseRecipeListQuery } from "@/lib/recipes/validation";
 import { RecipeCard } from "./RecipeCard";
 import { RecipeFilters, type RecipeFilterValues } from "./RecipeFilters";
 import { RecipePagination } from "./RecipePagination";
@@ -30,12 +31,22 @@ interface DiscoveryResponse {
 
 export function RecipeDiscoveryView() {
   const searchParams = useSearchParams();
-  const [filters, setFilters] = useState<RecipeFilterValues>(() => ({
-    ...DEFAULT_FILTERS,
-    q: searchParams.get("q") ?? "",
-    category: searchParams.get("category") ?? "",
-  }));
-  const [page, setPage] = useState(1);
+  const { filters, page } = useMemo(() => {
+    const params = new URLSearchParams(searchParams);
+    try {
+      const query = parseRecipeListQuery(params);
+      const filters: RecipeFilterValues = {
+        q: params.get("q") ?? "",
+        category: query.category ?? "",
+        difficulty: query.difficulty ?? "",
+        maxPrepTime: query.maxPrepTime?.toString() ?? "",
+        sort: query.sort,
+      };
+      return { filters, page: query.page };
+    } catch {
+      return { filters: DEFAULT_FILTERS, page: 1 };
+    }
+  }, [searchParams]);
   const [recipes, setRecipes] = useState<RecipeWithAuthor[]>([]);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -96,8 +107,23 @@ export function RecipeDiscoveryView() {
   }, [loadRecipes, retry]);
 
   function handleFilterChange(next: RecipeFilterValues) {
-    setFilters(next);
-    setPage(1);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("page");
+    for (const [key, value] of Object.entries(next)) {
+      if (value && !(key === "sort" && value === "newest")) {
+        url.searchParams.set(key, value);
+      } else {
+        url.searchParams.delete(key);
+      }
+    }
+    window.history.replaceState(null, "", url);
+  }
+
+  function changePage(next: number) {
+    const url = new URL(window.location.href);
+    if (next === 1) url.searchParams.delete("page");
+    else url.searchParams.set("page", String(next));
+    window.history.pushState(null, "", url);
   }
 
   return (
@@ -188,7 +214,7 @@ export function RecipeDiscoveryView() {
               page={pagination.page}
               totalPages={pagination.totalPages}
               total={pagination.total}
-              onPageChange={setPage}
+              onPageChange={changePage}
             />
           </>
         )}

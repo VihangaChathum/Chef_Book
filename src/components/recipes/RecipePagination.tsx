@@ -28,7 +28,12 @@ export function RecipePagination({
         {total} recipes)
       </p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
+        {totalPages > 2 && (
+          <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => onPageChange(1)}>
+            First
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"
@@ -47,6 +52,16 @@ export function RecipePagination({
         >
           Next
         </Button>
+        {totalPages > 2 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(totalPages)}
+          >
+            Last
+          </Button>
+        )}
       </div>
     </nav>
   );

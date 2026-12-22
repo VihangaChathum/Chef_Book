@@ -3,6 +3,17 @@
 import { useState } from "react";
 
 export function IngredientList({ items }: { items: string[] }) {
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyIngredients() {
+    try {
+      await navigator.clipboard.writeText(items.join("\n"));
+      setCopyStatus("Ingredients copied.");
+    } catch {
+      setCopyStatus("Clipboard unavailable. Select the ingredients to copy them.");
+    }
+  }
+
   const [checked, setChecked] = useState<number[]>([]);
 
   return (
@@ -39,6 +50,12 @@ export function IngredientList({ items }: { items: string[] }) {
           </li>
         ))}
       </ul>
+      <div className="mt-4 text-sm print:hidden">
+        <button type="button" className="cursor-pointer font-semibold underline" onClick={copyIngredients}>
+          Copy ingredients
+        </button>
+        <p role="status">{copyStatus}</p>
+      </div>
     </>
   );
 }

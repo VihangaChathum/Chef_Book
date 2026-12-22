@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, CardContent, Container } from "@/components/ui";
+import { KitchenTimer } from "./KitchenTimer";
 import { CookingSteps } from "./CookingSteps";
 import { IngredientList } from "./IngredientList";
 import { RECIPE_CATEGORIES } from "@/lib/recipes/validation";
@@ -306,6 +307,8 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
             </div>
           </div>
         </header>
+
+        <KitchenTimer key={recipe.id} minutes={recipe.cook_time_minutes} />
 
         {/* Ingredients & Instructions */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

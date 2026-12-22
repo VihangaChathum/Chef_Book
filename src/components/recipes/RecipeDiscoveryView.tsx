@@ -46,7 +46,7 @@ export function RecipeDiscoveryView() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const loadRecipes = useCallback(async () => {
+  const loadRecipes = useCallback(async (signal: AbortSignal) => {
     setIsLoading(true);
     setErrorMessage(null);
 
@@ -64,9 +64,11 @@ export function RecipeDiscoveryView() {
 
       const response = await fetch(`/api/recipes?${params.toString()}`, {
         cache: "no-store",
+        signal,
       });
       const payload = (await response.json()) as DiscoveryResponse;
 
+      if (signal.aborted) return;
       if (!response.ok) {
         setErrorMessage(payload.error ?? "Unable to load recipes right now.");
         return;
@@ -77,17 +79,19 @@ export function RecipeDiscoveryView() {
         payload.pagination ?? { page: 1, limit: 12, total: 0, totalPages: 1 },
       );
     } catch {
-      setErrorMessage("Network error while loading recipes.");
+      if (!signal.aborted) setErrorMessage("Network error while loading recipes.");
     } finally {
-      setIsLoading(false);
+      if (!signal.aborted) setIsLoading(false);
     }
   }, [filters, page]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      loadRecipes();
-    }, 200);
-    return () => clearTimeout(timer);
+    const controller = new AbortController();
+    const timer = setTimeout(() => void loadRecipes(controller.signal), 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [loadRecipes]);
 
   function handleFilterChange(next: RecipeFilterValues) {

@@ -25,6 +25,8 @@ export function Navbar() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
+  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const profileToggle = useRef<HTMLButtonElement>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname();
   const [menuPathname, setMenuPathname] = useState(pathname);
@@ -113,6 +115,20 @@ export function Navbar() {
   }, [refreshAuthState]);
 
   useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    function closeMobileMenu(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        mobileToggle.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", closeMobileMenu);
+    return () => document.removeEventListener("keydown", closeMobileMenu);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     if (!profileMenuOpen) return;
 
     function handlePointerDown(event: MouseEvent | TouchEvent) {
@@ -127,6 +143,7 @@ export function Navbar() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setProfileMenuOpen(false);
+        profileToggle.current?.focus();
       }
     }
 
@@ -322,6 +339,7 @@ export function Navbar() {
             <div ref={profileMenuRef} className="relative">
               <button
                 type="button"
+                ref={profileToggle}
                 onClick={handleProfileButtonClick}
                 aria-haspopup={authState ? "menu" : undefined}
                 aria-expanded={authState ? profileMenuOpen : undefined}
@@ -532,6 +550,7 @@ export function Navbar() {
             {/* Mobile Menu Toggle */}
             <button
               type="button"
+              ref={mobileToggle}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-sand bg-surface text-espresso transition-colors hover:bg-cream-dark lg:hidden"
               aria-expanded={mobileMenuOpen}

@@ -22,6 +22,7 @@ export function RegisterForm() {
   const [username, setUsername] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({});
@@ -156,7 +157,7 @@ export function RegisterForm() {
 
       <Input
         name="password"
-        type="password"
+        type={showPasswords ? "text" : "password"}
         label="Password"
         hint={SIGN_UP_PASSWORD_REQUIREMENTS}
         autoComplete="new-password"
@@ -169,7 +170,7 @@ export function RegisterForm() {
 
       <Input
         name="confirmPassword"
-        type="password"
+        type={showPasswords ? "text" : "password"}
         label="Confirm password"
         placeholder="Re-enter your password"
         autoComplete="new-password"
@@ -179,6 +180,16 @@ export function RegisterForm() {
         disabled={isSubmitting}
         required
       />
+
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-charcoal">
+        <input
+          type="checkbox"
+          checked={showPasswords}
+          onChange={(event) => setShowPasswords(event.target.checked)}
+          className="size-4 accent-terracotta"
+        />
+        Show both passwords
+      </label>
 
       <Button
         type="submit"

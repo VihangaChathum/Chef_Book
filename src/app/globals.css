@@ -115,3 +115,25 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  body:has(.recipe-sheet) {
+    background: white;
+    color: black;
+  }
+
+  body:has(.recipe-sheet) > :is(header, footer),
+  .recipe-sheet ~ section {
+    display: none;
+  }
+
+  .recipe-sheet * {
+    background: transparent !important;
+    color: black !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+  }
+
+  .recipe-sheet li { break-inside: avoid; }
+  .recipe-sheet :is(h1, h2) { break-after: avoid; }
+}

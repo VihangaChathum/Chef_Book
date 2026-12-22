@@ -152,11 +152,11 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
     : "";
 
   return (
-    <article className="py-10 sm:py-14">
+    <article className="recipe-sheet py-10 sm:py-14 print:py-0">
       <Container size="md" className="space-y-8">
         {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             href="/recipes"
             className="text-sm font-medium text-charcoal hover:text-terracotta"
@@ -207,8 +207,14 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
           )}
         </div>
 
+        <div className="flex flex-wrap items-center gap-3 print:hidden">
+          <Button size="sm" variant="outline" onClick={() => window.print()}>
+            Print recipe
+          </Button>
+        </div>
+
         {/* Hero Image */}
-        <div className="overflow-hidden rounded-3xl border border-sand bg-gradient-to-br from-terracotta-soft via-cream-dark to-sage-soft shadow-[var(--shadow-card)]">
+        <div className="print:hidden overflow-hidden rounded-3xl border border-sand bg-gradient-to-br from-terracotta-soft via-cream-dark to-sage-soft shadow-[var(--shadow-card)]">
           {recipe.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -264,7 +270,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
               {!isOwner && (
                 <Link
                   href={`/messages?to=${recipe.author_id}`}
-                  className="mt-1 inline-block text-xs font-semibold text-terracotta hover:underline"
+                  className="print:hidden mt-1 inline-block text-xs font-semibold text-terracotta hover:underline"
                 >
                   Message creator
                 </Link>

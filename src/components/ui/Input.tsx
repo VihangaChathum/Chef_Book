@@ -1,4 +1,4 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -22,7 +22,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   },
   ref,
 ) {
-  const inputId = id ?? props.name;
+  const generatedId = useId();
+  const inputId = id ?? props.name ?? generatedId;
+  const descriptionId = error || hint ? generatedId + "-description" : undefined;
 
   return (
     <div className="w-full space-y-1.5">
@@ -57,6 +59,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           )}
           aria-invalid={error ? true : undefined}
           {...props}
+          aria-describedby={
+            [props["aria-describedby"], descriptionId].filter(Boolean).join(" ") || undefined
+          }
         />
         {rightElement && (
           <div className="absolute right-1.5 flex items-center">
@@ -65,11 +70,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         )}
       </div>
       {error ? (
-        <p role="alert" className="text-xs font-medium text-danger">
+        <p id={descriptionId} role="alert" className="text-xs font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-stone">{hint}</p>
+        <p id={descriptionId} className="text-xs text-stone">{hint}</p>
       ) : null}
     </div>
   );

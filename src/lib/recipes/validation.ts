@@ -26,7 +26,10 @@ export type RecipeSortOption =
   | "oldest"
   | "prep_time_asc"
   | "prep_time_desc"
-  | "title_asc";
+  | "title_asc"
+  | "title_desc"
+  | "cook_time_asc"
+  | "cook_time_desc";
 
 export interface CreateRecipeInput {
   title: string;
@@ -461,6 +464,9 @@ export function parseRecipeListQuery(
     "prep_time_asc",
     "prep_time_desc",
     "title_asc",
+    "title_desc",
+    "cook_time_asc",
+    "cook_time_desc",
   ];
   if (!validSorts.includes(rawSort as RecipeSortOption)) {
     throw new AuthAppError("Invalid sort option.", 400, "BAD_REQUEST");

@@ -117,6 +117,11 @@ function getSortConfig(sort: RecipeSortOption): {
       return { column: "prep_time_minutes", ascending: true };
     case "prep_time_desc":
       return { column: "prep_time_minutes", ascending: false };
+    case "cook_time_asc":
+    case "cook_time_desc":
+      return { column: "cook_time_minutes", ascending: sort === "cook_time_asc" };
+    case "title_desc":
+      return { column: "title", ascending: false };
     case "title_asc":
       return { column: "title", ascending: true };
     case "newest":

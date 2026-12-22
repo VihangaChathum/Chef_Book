@@ -127,7 +127,10 @@ export function RecipeFilters({
             <option value="oldest">Oldest first</option>
             <option value="prep_time_asc">Prep time: shortest</option>
             <option value="prep_time_desc">Prep time: longest</option>
+            <option value="cook_time_asc">Cook time: shortest</option>
+            <option value="cook_time_desc">Cook time: longest</option>
             <option value="title_asc">Title: A–Z</option>
+            <option value="title_desc">Title: Z–A</option>
           </select>
         </div>
       </div>

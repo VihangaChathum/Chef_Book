@@ -47,6 +47,8 @@ export function RecipeCard({ recipe, showEditAction = false }: RecipeCardProps) 
           <img
             src={recipe.image_url}
             alt={recipe.title}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
@@ -79,9 +81,14 @@ export function RecipeCard({ recipe, showEditAction = false }: RecipeCardProps) 
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-stone">
-          {totalMinutes > 0 && <span>{totalMinutes} min total</span>}
+          {recipe.prep_time_minutes !== null && recipe.cook_time_minutes !== null && (
+            <span>{totalMinutes} min total</span>
+          )}
           {recipe.prep_time_minutes !== null && (
             <span>Prep {recipe.prep_time_minutes}m</span>
+          )}
+          {recipe.cook_time_minutes !== null && (
+            <span>Cook {recipe.cook_time_minutes}m</span>
           )}
           {recipe.servings !== null && <span>{recipe.servings} servings</span>}
         </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui";
 
 export function CookingSteps({ steps }: { steps: string[] }) {
+  const [focused, setFocused] = useState(false);
   const [current, setCurrent] = useState(0);
   const finished = current === steps.length;
 
@@ -14,6 +15,14 @@ export function CookingSteps({ steps }: { steps: string[] }) {
           {finished ? "All steps complete" : `Step ${current + 1} of ${steps.length}`}
         </p>
         <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-pressed={focused}
+            onClick={() => setFocused(!focused)}
+          >
+            {focused ? "Show all steps" : "Focus on one step"}
+          </Button>
           <Button size="sm" variant="outline" disabled={!current} onClick={() => setCurrent(current - 1)}>
             Previous step
           </Button>
@@ -22,7 +31,16 @@ export function CookingSteps({ steps }: { steps: string[] }) {
           </Button>
         </div>
       </div>
-      <ol className="mt-4 list-decimal space-y-4 pl-5 text-sm leading-relaxed text-charcoal marker:font-semibold">
+      {focused && !finished && (
+        <p aria-live="polite" className="mt-5 text-xl leading-relaxed text-espresso print:hidden">
+          {steps[current]}
+        </p>
+      )}
+      <ol
+        className={`mt-4 list-decimal space-y-4 pl-5 text-sm leading-relaxed text-charcoal marker:font-semibold print:block ${
+          focused && !finished ? "hidden" : ""
+        }`}
+      >
         {steps.map((step, index) => (
           <li
             key={index}

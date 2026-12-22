@@ -38,6 +38,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [shareStatus, setShareStatus] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -89,6 +90,25 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
       active = false;
     };
   }, [recipeId]);
+
+  async function shareRecipe(id: string, title: string) {
+    setShareStatus("");
+    const url = new URL(`/recipes/${encodeURIComponent(id)}`, window.location.origin).href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareStatus("Recipe link copied.");
+    } catch {
+      setShareStatus(`Copy this link to share the recipe — ${url}`);
+    }
+  }
 
   async function handleDelete() {
     if (!recipe) return;
@@ -212,6 +232,14 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
           <Button size="sm" variant="outline" onClick={() => window.print()}>
             Print recipe
           </Button>
+          {recipe.is_published && (
+            <>
+              <Button size="sm" variant="outline" onClick={() => shareRecipe(recipe.id, recipe.title)}>
+                Share recipe
+              </Button>
+              <p role="status" className="break-all text-sm text-charcoal">{shareStatus}</p>
+            </>
+          )}
         </div>
 
         {/* Hero Image */}

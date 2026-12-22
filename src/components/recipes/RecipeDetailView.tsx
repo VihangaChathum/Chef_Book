@@ -226,7 +226,13 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
         {/* Header & Meta */}
         <header className="space-y-4">
           <p className="text-sm font-medium text-charcoal">
-            {getCategoryLabel(recipe.category)}{" · "}
+            <Link
+              href={`/recipes?category=${encodeURIComponent(recipe.category)}`}
+              className="underline underline-offset-4 hover:text-terracotta"
+            >
+              {getCategoryLabel(recipe.category)}
+            </Link>
+            {" · "}
             <span className="capitalize">{recipe.difficulty}</span>
             {!recipe.is_published && " · Draft"}
           </p>

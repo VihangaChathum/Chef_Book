@@ -14,6 +14,21 @@ export function CookingSteps({ steps }: { steps: string[] }) {
         <p role="status" className="text-sm text-charcoal">
           {finished ? "All steps complete" : `Step ${current + 1} of ${steps.length}`}
         </p>
+        {steps.length > 1 && (
+          <label className="block text-sm">
+            Jump to step
+            <select
+              className="ml-2 rounded-lg border border-sand bg-surface px-3 py-2"
+              value={finished ? "" : current}
+              onChange={(event) => setCurrent(Number(event.target.value))}
+            >
+              {finished && <option value="" disabled>Complete</option>}
+              {steps.map((_, index) => (
+                <option key={index} value={index}>Step {index + 1}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"

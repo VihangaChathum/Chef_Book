@@ -8,10 +8,10 @@ export function IngredientList({ items }: { items: string[] }) {
   const missing = items.filter((_, index) => !checked.includes(index));
   const [copyStatus, setCopyStatus] = useState("");
 
-  async function copyIngredients() {
+  async function copyIngredients(list: string[], message: string) {
     try {
-      await navigator.clipboard.writeText(items.join("\n"));
-      setCopyStatus("Ingredients copied.");
+      await navigator.clipboard.writeText(list.join("\n"));
+      setCopyStatus(message);
     } catch {
       setCopyStatus("Clipboard unavailable. Select the ingredients to copy them.");
     }
@@ -25,7 +25,10 @@ export function IngredientList({ items }: { items: string[] }) {
           type="button"
           className="cursor-pointer underline disabled:invisible"
           disabled={!checked.length}
-          onClick={() => setChecked([])}
+          onClick={() => {
+            setChecked([]);
+            setCopyStatus("");
+          }}
         >
           Reset ingredients
         </button>
@@ -51,6 +54,7 @@ export function IngredientList({ items }: { items: string[] }) {
                 className="peer mt-1 size-4 shrink-0 accent-sage print:hidden"
                 checked={checked.includes(index)}
                 onChange={(event) => {
+                  setCopyStatus("");
                   const selected = event.target.checked;
                   setChecked((previous) => selected
                     ? [...previous, index]
@@ -64,9 +68,23 @@ export function IngredientList({ items }: { items: string[] }) {
         ))}
       </ul>
       <div className="mt-4 text-sm print:hidden">
-        <button type="button" className="cursor-pointer font-semibold underline" onClick={copyIngredients}>
-          Copy ingredients
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            className="cursor-pointer font-semibold underline"
+            onClick={() => copyIngredients(items, "Ingredients copied.")}
+          >
+            Copy ingredients
+          </button>
+          <button
+            type="button"
+            disabled={!missing.length}
+            className="cursor-pointer font-semibold underline disabled:cursor-default disabled:opacity-50"
+            onClick={() => copyIngredients(missing, "Missing ingredients copied.")}
+          >
+            Copy missing items
+          </button>
+        </div>
         <p role="status">{copyStatus}</p>
       </div>
     </>

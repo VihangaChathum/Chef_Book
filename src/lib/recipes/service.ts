@@ -199,6 +199,9 @@ export async function listRecipes(
   if (query.maxPrepTime !== undefined) {
     builder = builder.lte("prep_time_minutes", query.maxPrepTime);
   }
+  if (query.maxCookTime !== undefined) {
+    builder = builder.lte("cook_time_minutes", query.maxCookTime);
+  }
   if (query.q) {
     builder = builder.or(
       `title.ilike.%${query.q}%,description.ilike.%${query.q}%`,

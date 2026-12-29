@@ -45,6 +45,7 @@ function createMockRecipeClient(options?: {
   singleRecipe?: RecipeRow | null;
   listRows?: RecipeRow[];
   totalCount?: number;
+  onLimit?: (column: string, minutes: number) => void;
   onOrder?: (column: string, ascending: boolean) => void;
   onInsert?: (values: unknown) => void;
   onStorageRemove?: (bucket: string, paths: string[]) => void;
@@ -57,6 +58,7 @@ function createMockRecipeClient(options?: {
       return filterBuilder;
     },
     lte(col: string, val: number) {
+      options?.onLimit?.(col, val);
       recordedFilters.push({ op: "lte", args: [col, val] });
       return filterBuilder;
     },
@@ -352,4 +354,14 @@ test("cooking limits allow no-cook recipes and reject invalid minutes", () => {
   for (const value of ["-1", "1441", "3.5", " ", "ten"]) {
     assert.throws(() => parse(value), { status: 400 });
   }
+});
+
+test("recipe listings apply both time filters before pagination", async () => {
+  const limits: [string, number][] = [];
+  const client = createMockRecipeClient({
+    onLimit: (column, minutes) => limits.push([column, minutes]),
+  });
+  const params = new URLSearchParams("maxPrepTime=15&maxCookTime=0");
+  await listRecipes(client, parseRecipeListQuery(params));
+  assert.deepEqual(limits, [["prep_time_minutes", 15], ["cook_time_minutes", 0]]);
 });

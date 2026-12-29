@@ -84,6 +84,15 @@ export function IngredientList({ items }: { items: string[] }) {
           >
             Copy missing items
           </button>
+          {missing.length > 0 && (
+            <a
+              className="font-semibold underline"
+              download="shopping-list.txt"
+              href={"data:text/plain;charset=utf-8," + encodeURIComponent(missing.join("\n"))}
+            >
+              Download shopping list
+            </a>
+          )}
         </div>
         <p role="status">{copyStatus}</p>
       </div>

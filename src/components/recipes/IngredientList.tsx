@@ -1,10 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readProgress, saveProgress } from "@/lib/recipes/cookingSession";
 
-export function IngredientList({ items }: { items: string[] }) {
+export function IngredientList({ items, sessionKey }: { items: string[]; sessionKey: string }) {
+  const key = sessionKey + ":ingredients";
   const [missingOnly, setMissingOnly] = useState(false);
-  const [checked, setChecked] = useState<number[]>([]);
+  const [checked, setChecked] = useState<number[]>(() => {
+    const saved = readProgress(key);
+    if (!Array.isArray(saved)) return [];
+    return items.map((_, index) => index).filter((index) => saved.includes(index));
+  });
+
+  useEffect(() => {
+    saveProgress(key, checked.length ? checked : null);
+  }, [checked, key]);
+
   const missing = items.filter((_, index) => !checked.includes(index));
   const [copyStatus, setCopyStatus] = useState("");
 

@@ -160,6 +160,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
   }
 
   const isOwner = Boolean(currentUserId && currentUserId === recipe.author_id);
+  const sessionKey = ["chef-book", currentUserId ?? "guest", recipe.id, recipe.updated_at].join(":");
   const ingredients = Array.isArray(recipe.ingredients)
     ? recipe.ingredients.map(formatItem)
     : [];
@@ -345,7 +346,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
               <h2 className="font-display text-xl font-bold text-espresso">
                 Ingredients
               </h2>
-              <IngredientList key={recipe.id} items={ingredients} />
+              <IngredientList key={sessionKey} sessionKey={sessionKey} items={ingredients} />
             </CardContent>
           </Card>
 

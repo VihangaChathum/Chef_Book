@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { secondsLeft, timerSeconds } from "@/lib/recipes/timer";
 import { Button } from "@/components/ui";
 
 export function KitchenTimer({ minutes }: { minutes: number | null }) {
@@ -8,13 +9,13 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
   const [deadline, setDeadline] = useState<number | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   const running = deadline !== null;
-  const seconds = Number(duration) * 60;
-  const valid = Number.isInteger(Number(duration)) && seconds >= 60 && seconds <= 86400;
+  const seconds = timerSeconds(duration, "0");
+  const valid = seconds !== null;
 
   useEffect(() => {
     if (deadline === null) return;
     const interval = window.setInterval(() => {
-      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      const left = secondsLeft(deadline, Date.now());
       setRemaining(left);
       if (left === 0) setDeadline(null);
     }, 250);
@@ -22,8 +23,9 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
   }, [deadline]);
 
   function toggle() {
+    if (seconds === null) return;
     if (deadline !== null) {
-      setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+      setRemaining(secondsLeft(deadline, Date.now()));
       setDeadline(null);
     } else {
       const left = remaining || seconds;

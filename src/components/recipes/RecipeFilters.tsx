@@ -25,6 +25,12 @@ export interface RecipeFiltersProps {
 const SELECT_CLASSES =
   "h-11 w-full rounded-xl border border-sand bg-surface px-3.5 text-sm text-espresso focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20";
 
+function timeChoices(selected: string) {
+  const choices = new Set([15, 30, 45, 60, 90]);
+  if (selected) choices.add(Number(selected));
+  return [...choices].sort((a, b) => a - b);
+}
+
 export function RecipeFilters({
   values,
   onChange,
@@ -109,10 +115,9 @@ export function RecipeFilters({
             className={SELECT_CLASSES}
           >
             <option value="">Any prep time</option>
-            <option value="15">Up to 15 min</option>
-            <option value="30">Up to 30 min</option>
-            <option value="45">Up to 45 min</option>
-            <option value="60">Up to 60 min</option>
+            {timeChoices(values.maxPrepTime).map((minutes) => (
+              <option key={minutes} value={minutes}>Prep up to {minutes} min</option>
+            ))}
           </select>
         </div>
 
@@ -125,7 +130,7 @@ export function RecipeFilters({
           >
             <option value="">Any cook time</option>
             <option value="0">No cooking</option>
-            {[15, 30, 45, 60, 90].map((minutes) => (
+            {timeChoices(values.maxCookTime).filter((minutes) => minutes > 0).map((minutes) => (
               <option key={minutes} value={minutes}>Cook in {minutes} min or less</option>
             ))}
           </select>

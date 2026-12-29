@@ -1,17 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { secondsLeft, timerSeconds } from "@/lib/recipes/timer";
+import { readProgress, saveProgress } from "@/lib/recipes/cookingSession";
+import { restoreTimer, secondsLeft, timerSeconds } from "@/lib/recipes/timer";
 import { Button } from "@/components/ui";
 
-export function KitchenTimer({ minutes }: { minutes: number | null }) {
-  const [duration, setDuration] = useState(String(minutes || 5));
-  const [extraSeconds, setExtraSeconds] = useState("0");
-  const [deadline, setDeadline] = useState<number | null>(null);
-  const [remaining, setRemaining] = useState<number | null>(null);
+export function KitchenTimer({ minutes, sessionKey }: { minutes: number | null; sessionKey: string }) {
+  const key = sessionKey + ":timer";
+  const [saved] = useState(() => restoreTimer(readProgress(key), Date.now()));
+  const [duration, setDuration] = useState(saved?.minutes ?? String(minutes || 5));
+  const [extraSeconds, setExtraSeconds] = useState(saved?.seconds ?? "0");
+  const [deadline, setDeadline] = useState<number | null>(saved?.deadline ?? null);
+  const [remaining, setRemaining] = useState<number | null>(saved?.remaining ?? null);
   const running = deadline !== null;
   const seconds = timerSeconds(duration, extraSeconds);
   const valid = seconds !== null;
+  const paused = running ? null : remaining;
+
+  useEffect(() => {
+    const snapshot = deadline === null && paused === null
+      ? null
+      : { minutes: duration, seconds: extraSeconds, deadline, paused };
+    saveProgress(key, snapshot);
+  }, [key, duration, extraSeconds, deadline, paused]);
 
   useEffect(() => {
     if (deadline === null) return;

@@ -337,7 +337,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
           </div>
         </header>
 
-        <KitchenTimer key={recipe.id} minutes={recipe.cook_time_minutes} />
+        <KitchenTimer key={sessionKey} sessionKey={sessionKey} minutes={recipe.cook_time_minutes} />
 
         {/* Ingredients & Instructions */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

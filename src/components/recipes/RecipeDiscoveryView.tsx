@@ -15,6 +15,7 @@ const DEFAULT_FILTERS: RecipeFilterValues = {
   category: "",
   difficulty: "",
   maxPrepTime: "",
+  maxCookTime: "",
   sort: "newest",
 };
 
@@ -40,6 +41,7 @@ export function RecipeDiscoveryView() {
         category: query.category ?? "",
         difficulty: query.difficulty ?? "",
         maxPrepTime: query.maxPrepTime?.toString() ?? "",
+        maxCookTime: query.maxCookTime?.toString() ?? "",
         sort: query.sort,
       };
       return { filters, page: query.page };
@@ -72,6 +74,7 @@ export function RecipeDiscoveryView() {
       if (filters.q.trim()) params.set("q", filters.q.trim());
       if (filters.category) params.set("category", filters.category);
       if (filters.difficulty) params.set("difficulty", filters.difficulty);
+      if (filters.maxCookTime) params.set("maxCookTime", filters.maxCookTime);
       if (filters.maxPrepTime) params.set("maxPrepTime", filters.maxPrepTime);
 
       const response = await fetch(`/api/recipes?${params.toString()}`, {
@@ -138,8 +141,7 @@ export function RecipeDiscoveryView() {
               Discover Recipes
             </h1>
             <p className="mt-2 text-sm text-charcoal sm:text-base">
-              Search dishes by keyword, category, difficulty, or preparation
-              time.
+              Search dishes by keyword, category, difficulty, prep time, or cooking time.
             </p>
           </div>
           <Link href="/recipes/new">

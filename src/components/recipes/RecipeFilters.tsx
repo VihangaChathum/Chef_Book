@@ -12,6 +12,7 @@ export interface RecipeFilterValues {
   category: string;
   difficulty: RecipeDifficulty | "";
   maxPrepTime: string;
+  maxCookTime: string;
   sort: RecipeSortOption;
 }
 
@@ -34,12 +35,13 @@ export function RecipeFilters({
     Boolean(values.category) ||
     Boolean(values.difficulty) ||
     Boolean(values.maxPrepTime) ||
+    Boolean(values.maxCookTime) ||
     values.sort !== "newest";
 
   return (
     <div className="rounded-2xl border border-sand bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="sm:col-span-2 lg:col-span-4">
+        <div className="sm:col-span-2 lg:col-span-2">
           <Input
             name="search"
             type="search"
@@ -111,6 +113,21 @@ export function RecipeFilters({
             <option value="30">Up to 30 min</option>
             <option value="45">Up to 45 min</option>
             <option value="60">Up to 60 min</option>
+          </select>
+        </div>
+
+        <div className="lg:col-span-2">
+          <select
+            aria-label="Filter by cooking time"
+            value={values.maxCookTime}
+            onChange={(event) => onChange({ ...values, maxCookTime: event.target.value })}
+            className={SELECT_CLASSES}
+          >
+            <option value="">Any cook time</option>
+            <option value="0">No cooking</option>
+            {[15, 30, 45, 60, 90].map((minutes) => (
+              <option key={minutes} value={minutes}>Cook in {minutes} min or less</option>
+            ))}
           </select>
         </div>
 

@@ -6,10 +6,11 @@ import { Button } from "@/components/ui";
 
 export function KitchenTimer({ minutes }: { minutes: number | null }) {
   const [duration, setDuration] = useState(String(minutes || 5));
+  const [extraSeconds, setExtraSeconds] = useState("0");
   const [deadline, setDeadline] = useState<number | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   const running = deadline !== null;
-  const seconds = timerSeconds(duration, "0");
+  const seconds = timerSeconds(duration, extraSeconds);
   const valid = seconds !== null;
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
           Minutes
           <input
             type="number"
-            min={1}
+            min={0}
             max={1440}
             value={duration}
             disabled={running}
@@ -59,6 +60,21 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
               setRemaining(null);
             }}
             className="ml-2 w-24 rounded-lg border border-sand bg-cream p-2"
+          />
+        </label>
+        <label className="text-sm">
+          Seconds
+          <input
+            type="number"
+            min={0}
+            max={59}
+            value={extraSeconds}
+            disabled={running}
+            onChange={(event) => {
+              setExtraSeconds(event.target.value);
+              setRemaining(null);
+            }}
+            className="ml-2 w-20 rounded-lg border border-sand bg-cream p-2"
           />
         </label>
         <Button size="sm" onClick={toggle} disabled={!valid}>
@@ -76,7 +92,7 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
         </Button>
       </div>
       <p className="mt-2 text-xs text-charcoal">
-        {valid ? "Keep this page open for the timer." : "Enter 1 to 1440 whole minutes."}
+        {valid ? "Keep this page open for the timer." : "Set 1 second to 24 hours. Use whole minutes and 0 to 59 seconds."}
       </p>
     </details>
   );

@@ -3,6 +3,9 @@
 import { useState } from "react";
 
 export function IngredientList({ items }: { items: string[] }) {
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [checked, setChecked] = useState<number[]>([]);
+  const missing = items.filter((_, index) => !checked.includes(index));
   const [copyStatus, setCopyStatus] = useState("");
 
   async function copyIngredients() {
@@ -13,8 +16,6 @@ export function IngredientList({ items }: { items: string[] }) {
       setCopyStatus("Clipboard unavailable. Select the ingredients to copy them.");
     }
   }
-
-  const [checked, setChecked] = useState<number[]>([]);
 
   return (
     <>
@@ -29,9 +30,21 @@ export function IngredientList({ items }: { items: string[] }) {
           Reset ingredients
         </button>
       </div>
+      <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm print:hidden">
+        <input
+          type="checkbox"
+          checked={missingOnly}
+          onChange={(event) => setMissingOnly(event.target.checked)}
+          className="size-4 accent-sage"
+        />
+        Show only missing ingredients ({missing.length})
+      </label>
+      {missingOnly && !missing.length && (
+        <p className="mt-3 text-sm print:hidden">All ingredients gathered.</p>
+      )}
       <ul className="mt-4 space-y-2 text-sm leading-relaxed text-charcoal">
         {items.map((item, index) => (
-          <li key={index}>
+          <li key={index} className={missingOnly && checked.includes(index) ? "hidden print:list-item" : undefined}>
             <label className="flex cursor-pointer items-start gap-3 py-1">
               <input
                 type="checkbox"

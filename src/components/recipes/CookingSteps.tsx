@@ -1,12 +1,25 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { readProgress, saveProgress } from "@/lib/recipes/cookingSession";
 import { Button } from "@/components/ui";
 
-export function CookingSteps({ steps }: { steps: string[] }) {
+export function CookingSteps({ steps, sessionKey }: { steps: string[]; sessionKey: string }) {
+  const key = sessionKey + ":steps";
   const focusToggle = useRef<HTMLButtonElement>(null);
-  const [focused, setFocused] = useState(false);
-  const [current, setCurrent] = useState(0);
+  const [focused, setFocused] = useState(() => readProgress(key + ":focus") === true);
+  const [current, setCurrent] = useState(() => {
+    const saved = readProgress(key);
+    return typeof saved === "number" && Number.isInteger(saved) && saved >= 0 && saved <= steps.length
+      ? saved
+      : 0;
+  });
+
+  useEffect(() => {
+    saveProgress(key, current || null);
+    saveProgress(key + ":focus", focused || null);
+  }, [current, focused, key]);
+
   const finished = current === steps.length;
 
   return (

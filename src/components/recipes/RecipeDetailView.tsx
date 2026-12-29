@@ -355,7 +355,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
               <h2 className="font-display text-xl font-bold text-espresso">
                 Step-by-Step Instructions
               </h2>
-              <CookingSteps key={recipe.id} steps={instructions} />
+              <CookingSteps key={sessionKey} sessionKey={sessionKey} steps={instructions} />
             </CardContent>
           </Card>
         </div>

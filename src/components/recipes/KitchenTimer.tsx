@@ -35,6 +35,17 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
     }
   }
 
+  function extendTimer() {
+    if (remaining === null || remaining > 86370) return;
+    if (deadline !== null) {
+      const next = Math.max(deadline, Date.now()) + 30000;
+      setDeadline(next);
+      setRemaining(secondsLeft(next, Date.now()));
+    } else {
+      setRemaining(remaining + 30);
+    }
+  }
+
   return (
     <details className="rounded-2xl border border-sand bg-surface p-4 print:hidden">
       <summary className="cursor-pointer font-semibold">
@@ -80,6 +91,11 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
         <Button size="sm" onClick={toggle} disabled={!valid}>
           {running ? "Pause" : remaining ? "Resume" : "Start"}
         </Button>
+        {remaining !== null && remaining > 0 && (
+          <Button size="sm" variant="outline" disabled={remaining > 86370} onClick={extendTimer}>
+            Add 30 seconds
+          </Button>
+        )}
         <Button
           size="sm"
           variant="outline"

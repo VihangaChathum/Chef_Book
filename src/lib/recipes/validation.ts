@@ -66,6 +66,7 @@ export interface RecipeListQuery {
   category?: string;
   difficulty?: RecipeDifficulty;
   maxPrepTime?: number;
+  maxCookTime?: number;
   authorId?: string;
   includeDrafts: boolean;
   sort: RecipeSortOption;
@@ -410,6 +411,20 @@ export function sanitizeSearchTerm(raw: string): string {
   return raw.replace(/[%_,()]/g, " ").trim().slice(0, 100);
 }
 
+function parseTimeLimit(params: URLSearchParams, key: "maxPrepTime" | "maxCookTime") {
+  const value = params.get(key);
+  if (value === null || value === "") return undefined;
+  const minutes = Number(value);
+  if (!value.trim() || !Number.isInteger(minutes) || minutes < 0 || minutes > 1440) {
+    throw new AuthAppError(
+      key + " must be an integer between 0 and 1440.",
+      400,
+      "BAD_REQUEST",
+    );
+  }
+  return minutes;
+}
+
 export function parseRecipeListQuery(
   searchParams: URLSearchParams,
 ): RecipeListQuery {
@@ -430,20 +445,6 @@ export function parseRecipeListQuery(
       );
     }
     difficulty = rawDifficulty as RecipeDifficulty;
-  }
-
-  const rawMaxPrep = searchParams.get("maxPrepTime");
-  let maxPrepTime: number | undefined;
-  if (rawMaxPrep !== null && rawMaxPrep !== "") {
-    const parsed = Number(rawMaxPrep);
-    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 1440) {
-      throw new AuthAppError(
-        "maxPrepTime must be an integer between 0 and 1440.",
-        400,
-        "BAD_REQUEST",
-      );
-    }
-    maxPrepTime = parsed;
   }
 
   const rawAuthorId = searchParams.get("authorId")?.trim();
@@ -485,7 +486,8 @@ export function parseRecipeListQuery(
     q,
     category,
     difficulty,
-    maxPrepTime,
+    maxPrepTime: parseTimeLimit(searchParams, "maxPrepTime"),
+    maxCookTime: parseTimeLimit(searchParams, "maxCookTime"),
     authorId,
     includeDrafts,
     sort: rawSort as RecipeSortOption,

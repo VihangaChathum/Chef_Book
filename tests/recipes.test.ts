@@ -199,6 +199,7 @@ test("parseRecipeListQuery parses filters, pagination, and sanitizes search", ()
     category: "Pasta",
     difficulty: "easy",
     maxPrepTime: "30",
+    maxCookTime: "20",
     sort: "prep_time_asc",
     page: "2",
     limit: "10",
@@ -210,6 +211,7 @@ test("parseRecipeListQuery parses filters, pagination, and sanitizes search", ()
     category: "pasta",
     difficulty: "easy",
     maxPrepTime: 30,
+    maxCookTime: 20,
     authorId: undefined,
     includeDrafts: false,
     sort: "prep_time_asc",
@@ -338,5 +340,16 @@ test("discovery sorts break ties by recipe ID for stable pages", async () => {
     });
     await listRecipes(client, parseRecipeListQuery(new URLSearchParams({ sort })));
     assert.deepEqual(order, [[column, ascending], ["id", true]]);
+  }
+});
+
+test("cooking limits allow no-cook recipes and reject invalid minutes", () => {
+  const parse = (maxCookTime: string) =>
+    parseRecipeListQuery(new URLSearchParams({ maxCookTime })).maxCookTime;
+  assert.equal(parse(""), undefined);
+  assert.equal(parse("0"), 0);
+  assert.equal(parse("1440"), 1440);
+  for (const value of ["-1", "1441", "3.5", " ", "ten"]) {
+    assert.throws(() => parse(value), { status: 400 });
   }
 });

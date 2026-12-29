@@ -10,7 +10,19 @@ export function CookingSteps({ steps }: { steps: string[] }) {
 
   return (
     <>
-      <div className="mt-3 space-y-3 print:hidden">
+      <div
+        role="group"
+        aria-label="Step navigation"
+        className="mt-3 space-y-3 print:hidden"
+        onKeyDown={(event) => {
+          if (event.target instanceof HTMLSelectElement || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            const offset = event.key === "ArrowLeft" ? -1 : 1;
+            setCurrent((index) => Math.max(0, Math.min(steps.length - 1, index + offset)));
+          }
+        }}
+      >
         <p role="status" className="text-sm text-charcoal">
           {finished ? "All steps complete" : `Step ${current + 1} of ${steps.length}`}
         </p>
@@ -45,6 +57,9 @@ export function CookingSteps({ steps }: { steps: string[] }) {
             {finished ? "Start over" : current === steps.length - 1 ? "Finish" : "Next step"}
           </Button>
         </div>
+        {focused && (
+          <p className="text-xs text-charcoal">Use left and right arrow keys on the step buttons to navigate.</p>
+        )}
       </div>
       {focused && !finished && (
         <p aria-live="polite" className="mt-5 text-xl leading-relaxed text-espresso print:hidden">

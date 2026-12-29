@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui";
 
 export function CookingSteps({ steps }: { steps: string[] }) {
+  const focusToggle = useRef<HTMLButtonElement>(null);
   const [focused, setFocused] = useState(false);
   const [current, setCurrent] = useState(0);
   const finished = current === steps.length;
@@ -42,14 +43,15 @@ export function CookingSteps({ steps }: { steps: string[] }) {
           </label>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
+          <button
+            type="button"
+            ref={focusToggle}
+            className="cursor-pointer px-2 text-sm font-medium underline"
             aria-pressed={focused}
             onClick={() => setFocused(!focused)}
           >
             {focused ? "Show all steps" : "Focus on one step"}
-          </Button>
+          </button>
           <Button size="sm" variant="outline" disabled={!current} onClick={() => setCurrent(current - 1)}>
             Previous step
           </Button>
@@ -77,7 +79,19 @@ export function CookingSteps({ steps }: { steps: string[] }) {
             aria-current={index === current ? "step" : undefined}
             className="pl-1 aria-[current=step]:font-bold aria-[current=step]:text-espresso print:font-normal"
           >
-            {step}
+            <button
+              type="button"
+              className="w-full cursor-pointer text-left hover:underline print:hidden"
+              aria-label={`Focus on step ${index + 1}: ${step}`}
+              onClick={() => {
+                setCurrent(index);
+                setFocused(true);
+                focusToggle.current?.focus();
+              }}
+            >
+              {step}
+            </button>
+            <span className="hidden print:inline">{step}</span>
           </li>
         ))}
       </ol>

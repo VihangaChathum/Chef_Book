@@ -91,6 +91,23 @@ export function KitchenTimer({ minutes }: { minutes: number | null }) {
           Reset timer
         </Button>
       </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {[30, 60, 180, 300, 600].map((preset) => (
+          <Button
+            key={preset}
+            size="sm"
+            variant="ghost"
+            disabled={running}
+            onClick={() => {
+              setDuration(String(Math.floor(preset / 60)));
+              setExtraSeconds(String(preset % 60));
+              setRemaining(null);
+            }}
+          >
+            {preset < 60 ? preset + " sec" : preset / 60 + " min"}
+          </Button>
+        ))}
+      </div>
       <p className="mt-2 text-xs text-charcoal">
         {valid ? "Keep this page open for the timer." : "Set 1 second to 24 hours. Use whole minutes and 0 to 59 seconds."}
       </p>

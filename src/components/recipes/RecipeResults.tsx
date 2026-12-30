@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { readProgress, saveProgress } from "@/lib/recipes/cookingSession";
 import type { RecipeWithAuthor } from "@/types/database";
 import { Button } from "@/components/ui";
 import { RecipeCard } from "./RecipeCard";
@@ -11,7 +12,13 @@ interface RecipeResultsProps {
 }
 
 export function RecipeResults({ recipes, showEditAction }: RecipeResultsProps) {
-  const [compact, setCompact] = useState(false);
+  const key = "chef-book:compact-recipes";
+  const [compact, setCompact] = useState(() => readProgress(key) === true);
+
+  function toggleLayout() {
+    setCompact(!compact);
+    saveProgress(key, !compact);
+  }
 
   return (
     <div>
@@ -20,7 +27,7 @@ export function RecipeResults({ recipes, showEditAction }: RecipeResultsProps) {
           size="sm"
           variant="outline"
           aria-pressed={compact}
-          onClick={() => setCompact(!compact)}
+          onClick={toggleLayout}
         >
           Compact list
         </Button>

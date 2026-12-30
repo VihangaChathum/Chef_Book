@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Container } from "@/components/ui";
 import type { RecipeWithAuthor } from "@/types/database";
-import { RecipeCard } from "./RecipeCard";
+import { RecipeResults } from "./RecipeResults";
 import { RecipePagination } from "./RecipePagination";
 
 export function MyRecipesView() {
@@ -147,11 +147,7 @@ export function MyRecipesView() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {recipes.map((recipe) => (
-                <RecipeCard key={recipe.id} recipe={recipe} showEditAction />
-              ))}
-            </div>
+            <RecipeResults recipes={recipes} showEditAction />
 
             <RecipePagination
               page={pagination.page}

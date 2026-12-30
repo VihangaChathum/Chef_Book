@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, CardContent, Container } from "@/components/ui";
+import { CookingNotes } from "./CookingNotes";
 import { KitchenTimer } from "./KitchenTimer";
 import { CookingSteps } from "./CookingSteps";
 import { IngredientList } from "./IngredientList";
@@ -359,6 +360,8 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
             </CardContent>
           </Card>
         </div>
+
+        <CookingNotes key={sessionKey} sessionKey={sessionKey} />
       </Container>
     </article>
   );

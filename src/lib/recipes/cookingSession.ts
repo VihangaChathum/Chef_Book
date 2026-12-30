@@ -13,7 +13,8 @@ export function saveProgress(key: string, value: unknown) {
   try {
     if (value === null) window.sessionStorage.removeItem(key);
     else window.sessionStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // A blocked or full storage area must not interrupt cooking.
+    return false;
   }
 }

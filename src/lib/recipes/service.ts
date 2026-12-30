@@ -31,6 +31,7 @@ export interface PaginatedRecipesResult {
 
 interface RecipeFilterQueryBuilder {
   eq: (col: string, val: unknown) => RecipeFilterQueryBuilder;
+  gte: (col: string, val: number) => RecipeFilterQueryBuilder;
   lte: (col: string, val: number) => RecipeFilterQueryBuilder;
   or: (filters: string) => RecipeFilterQueryBuilder;
   order: (
@@ -195,6 +196,9 @@ export async function listRecipes(
   }
   if (query.difficulty) {
     builder = builder.eq("difficulty", query.difficulty);
+  }
+  if (query.minServings !== undefined) {
+    builder = builder.gte("servings", query.minServings);
   }
   if (query.maxPrepTime !== undefined) {
     builder = builder.lte("prep_time_minutes", query.maxPrepTime);

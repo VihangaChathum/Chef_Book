@@ -45,6 +45,7 @@ function createMockRecipeClient(options?: {
   singleRecipe?: RecipeRow | null;
   listRows?: RecipeRow[];
   totalCount?: number;
+  onMinimum?: (column: string, value: number) => void;
   onLimit?: (column: string, minutes: number) => void;
   onOrder?: (column: string, ascending: boolean) => void;
   onInsert?: (values: unknown) => void;
@@ -55,6 +56,10 @@ function createMockRecipeClient(options?: {
   const filterBuilder = {
     eq(col: string, val: unknown) {
       recordedFilters.push({ op: "eq", args: [col, val] });
+      return filterBuilder;
+    },
+    gte(col: string, val: number) {
+      options?.onMinimum?.(col, val);
       return filterBuilder;
     },
     lte(col: string, val: number) {
@@ -377,4 +382,15 @@ test("minimum servings accepts supported party sizes and rejects invalid values"
   for (const value of ["0", "-1", "101", "2.5", "four"]) {
     assert.throws(() => parse(value), { status: 400 });
   }
+});
+
+test("minimum servings applies only when requested", async () => {
+  const calls: [string, number][] = [];
+  const client = createMockRecipeClient({
+    onMinimum: (column, value) => calls.push([column, value]),
+  });
+  await listRecipes(client, parseRecipeListQuery(new URLSearchParams()));
+  assert.deepEqual(calls, []);
+  await listRecipes(client, parseRecipeListQuery(new URLSearchParams("minServings=5")));
+  assert.deepEqual(calls, [["servings", 5]]);
 });

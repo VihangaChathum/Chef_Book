@@ -202,6 +202,7 @@ test("parseRecipeListQuery parses filters, pagination, and sanitizes search", ()
     difficulty: "easy",
     maxPrepTime: "30",
     maxCookTime: "20",
+    minServings: "6",
     sort: "prep_time_asc",
     page: "2",
     limit: "10",
@@ -214,6 +215,7 @@ test("parseRecipeListQuery parses filters, pagination, and sanitizes search", ()
     difficulty: "easy",
     maxPrepTime: 30,
     maxCookTime: 20,
+    minServings: 6,
     authorId: undefined,
     includeDrafts: false,
     sort: "prep_time_asc",
@@ -364,4 +366,15 @@ test("recipe listings apply both time filters before pagination", async () => {
   const params = new URLSearchParams("maxPrepTime=15&maxCookTime=0");
   await listRecipes(client, parseRecipeListQuery(params));
   assert.deepEqual(limits, [["prep_time_minutes", 15], ["cook_time_minutes", 0]]);
+});
+
+test("minimum servings accepts supported party sizes and rejects invalid values", () => {
+  const parse = (minServings: string) =>
+    parseRecipeListQuery(new URLSearchParams({ minServings })).minServings;
+  assert.equal(parse(""), undefined);
+  assert.equal(parse("1"), 1);
+  assert.equal(parse("100"), 100);
+  for (const value of ["0", "-1", "101", "2.5", "four"]) {
+    assert.throws(() => parse(value), { status: 400 });
+  }
 });

@@ -67,6 +67,7 @@ export interface RecipeListQuery {
   difficulty?: RecipeDifficulty;
   maxPrepTime?: number;
   maxCookTime?: number;
+  minServings?: number;
   authorId?: string;
   includeDrafts: boolean;
   sort: RecipeSortOption;
@@ -447,6 +448,11 @@ export function parseRecipeListQuery(
     difficulty = rawDifficulty as RecipeDifficulty;
   }
 
+  const servings = searchParams.get("minServings");
+  const minServings = servings
+    ? validateOptionalInt(Number(servings), "Minimum servings", 1, 100) ?? undefined
+    : undefined;
+
   const rawAuthorId = searchParams.get("authorId")?.trim();
   let authorId: string | undefined;
   if (rawAuthorId) {
@@ -488,6 +494,7 @@ export function parseRecipeListQuery(
     difficulty,
     maxPrepTime: parseTimeLimit(searchParams, "maxPrepTime"),
     maxCookTime: parseTimeLimit(searchParams, "maxCookTime"),
+    minServings,
     authorId,
     includeDrafts,
     sort: rawSort as RecipeSortOption,

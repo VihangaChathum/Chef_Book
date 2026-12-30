@@ -13,6 +13,7 @@ export interface RecipeFilterValues {
   difficulty: RecipeDifficulty | "";
   maxPrepTime: string;
   maxCookTime: string;
+  minServings: string;
   sort: RecipeSortOption;
 }
 
@@ -42,12 +43,13 @@ export function RecipeFilters({
     Boolean(values.difficulty) ||
     Boolean(values.maxPrepTime) ||
     Boolean(values.maxCookTime) ||
+    Boolean(values.minServings) ||
     values.sort !== "newest";
 
   return (
     <div className="rounded-2xl border border-sand bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="sm:col-span-2 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2">
           <Input
             name="search"
             type="search"
@@ -70,7 +72,7 @@ export function RecipeFilters({
           />
         </div>
 
-        <div className="lg:col-span-2">
+        <div>
           <select
             aria-label="Filter by category"
             value={values.category}
@@ -86,7 +88,7 @@ export function RecipeFilters({
           </select>
         </div>
 
-        <div className="lg:col-span-2">
+        <div>
           <select
             aria-label="Filter by difficulty"
             value={values.difficulty}
@@ -105,7 +107,7 @@ export function RecipeFilters({
           </select>
         </div>
 
-        <div className="lg:col-span-2">
+        <div>
           <select
             aria-label="Filter by preparation time"
             value={values.maxPrepTime}
@@ -121,7 +123,7 @@ export function RecipeFilters({
           </select>
         </div>
 
-        <div className="lg:col-span-2">
+        <div>
           <select
             aria-label="Filter by cooking time"
             value={values.maxCookTime}
@@ -136,7 +138,21 @@ export function RecipeFilters({
           </select>
         </div>
 
-        <div className="lg:col-span-2">
+        <div>
+          <select
+            aria-label="Minimum servings"
+            value={values.minServings}
+            onChange={(event) => onChange({ ...values, minServings: event.target.value })}
+            className={SELECT_CLASSES}
+          >
+            <option value="">Any serving size</option>
+            {Array.from({ length: 100 }, (_, index) => index + 1).map((count) => (
+              <option key={count} value={count}>Serves at least {count}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
           <select
             aria-label="Sort recipes"
             value={values.sort}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, CardContent, Container } from "@/components/ui";
+import { recipeText } from "@/lib/recipes/recipeText";
 import { CookingNotes } from "./CookingNotes";
 import { KitchenTimer } from "./KitchenTimer";
 import { CookingSteps } from "./CookingSteps";
@@ -234,6 +235,15 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
           <Button size="sm" variant="outline" onClick={() => window.print()}>
             Print recipe
           </Button>
+          <a
+            className="inline-flex h-9 items-center rounded-full border border-sand bg-surface px-3.5 text-sm font-medium hover:bg-cream-dark"
+            download={`recipe-${recipe.slug || recipe.id}.txt`}
+            href={"data:text/plain;charset=utf-8," + encodeURIComponent(
+              recipeText(recipe, authorName, ingredients, instructions),
+            )}
+          >
+            Download recipe
+          </a>
           {recipe.is_published && (
             <>
               <Button size="sm" variant="outline" onClick={() => shareRecipe(recipe.id, recipe.title)}>

@@ -90,7 +90,9 @@ export function RecipeCard({ recipe, showEditAction = false }: RecipeCardProps) 
           {recipe.cook_time_minutes !== null && (
             <span>Cook {recipe.cook_time_minutes}m</span>
           )}
-          {recipe.servings !== null && <span>{recipe.servings} servings</span>}
+          {recipe.servings !== null && (
+            <span>{recipe.servings} {recipe.servings === 1 ? "serving" : "servings"}</span>
+          )}
         </div>
       </CardContent>
 

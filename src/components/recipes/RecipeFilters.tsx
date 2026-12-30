@@ -167,6 +167,8 @@ export function RecipeFilters({
             <option value="prep_time_desc">Prep time: longest</option>
             <option value="cook_time_asc">Cook time: shortest</option>
             <option value="cook_time_desc">Cook time: longest</option>
+            <option value="servings_asc">Servings: fewest first</option>
+            <option value="servings_desc">Servings: most first</option>
             <option value="title_asc">Title: A–Z</option>
             <option value="title_desc">Title: Z–A</option>
           </select>

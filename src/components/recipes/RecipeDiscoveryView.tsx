@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Alert, Button, Container } from "@/components/ui";
 import type { RecipeWithAuthor } from "@/types/database";
 import { parseRecipeListQuery } from "@/lib/recipes/validation";
-import { RecipeCard } from "./RecipeCard";
+import { RecipeResults } from "./RecipeResults";
 import { RecipeFilters, type RecipeFilterValues } from "./RecipeFilters";
 import { RecipePagination } from "./RecipePagination";
 
@@ -209,11 +209,7 @@ export function RecipeDiscoveryView() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {recipes.map((recipe) => (
-                <RecipeCard key={recipe.id} recipe={recipe} />
-              ))}
-            </div>
+            <RecipeResults recipes={recipes} />
 
             <RecipePagination
               page={pagination.page}

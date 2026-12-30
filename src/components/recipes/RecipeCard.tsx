@@ -6,6 +6,7 @@ import type { RecipeDifficulty, RecipeWithAuthor } from "@/types/database";
 export interface RecipeCardProps {
   recipe: RecipeWithAuthor;
   showEditAction?: boolean;
+  compact?: boolean;
 }
 
 const DIFFICULTY_LABEL: Record<RecipeDifficulty, string> = {
@@ -21,7 +22,7 @@ function getCategoryLabel(slug: string): string {
   );
 }
 
-export function RecipeCard({ recipe, showEditAction = false }: RecipeCardProps) {
+export function RecipeCard({ recipe, showEditAction = false, compact = false }: RecipeCardProps) {
   const totalMinutes =
     (recipe.prep_time_minutes ?? 0) + (recipe.cook_time_minutes ?? 0);
   const authorName =
@@ -35,6 +36,36 @@ export function RecipeCard({ recipe, showEditAction = false }: RecipeCardProps) 
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-4 border-b border-sand py-4">
+        <Link
+          href={`/recipes/${recipe.id}`}
+          className="min-w-0 flex-1 rounded-md hover:text-terracotta"
+        >
+          <h3 className="break-words font-display text-lg font-bold">{recipe.title}</h3>
+          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-charcoal">
+            {!recipe.is_published && <strong>Draft</strong>}
+            <span>{getCategoryLabel(recipe.category)}</span>
+            <span>{DIFFICULTY_LABEL[recipe.difficulty]}</span>
+            {recipe.servings !== null && <span>Serves {recipe.servings}</span>}
+            {recipe.cook_time_minutes !== null && <span>Cook {recipe.cook_time_minutes} min</span>}
+            <span>By {authorName}</span>
+          </p>
+        </Link>
+        {showEditAction && (
+          <Link
+            href={`/recipes/${recipe.id}/edit`}
+            aria-label={`Edit ${recipe.title}`}
+            className="text-sm font-semibold text-terracotta hover:underline"
+          >
+            Edit
+          </Link>
+        )}
+      </div>
+    );
+  }
 
   return (
     <Card interactive className="flex h-full flex-col overflow-hidden">

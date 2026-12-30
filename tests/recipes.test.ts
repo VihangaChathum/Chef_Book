@@ -341,6 +341,8 @@ test("discovery sorts break ties by recipe ID for stable pages", async () => {
     ["cook_time_asc", "cook_time_minutes", true],
     ["cook_time_desc", "cook_time_minutes", false],
     ["title_desc", "title", false],
+    ["servings_asc", "servings", true],
+    ["servings_desc", "servings", false],
     ["newest", "created_at", false],
   ] as const) {
     const order: [string, boolean][] = [];

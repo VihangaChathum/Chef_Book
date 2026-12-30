@@ -9,12 +9,17 @@ export function CookingNotes({ sessionKey }: { sessionKey: string }) {
     const saved = readProgress(key);
     return typeof saved === "string" ? saved : "";
   });
+  const [previous, setPrevious] = useState("");
   const [status, setStatus] = useState("");
 
   function updateNote(value: string) {
     setNote(value);
     const saved = saveProgress(key, value || null);
-    setStatus(saved ? "Saved in this tab." : "Storage unavailable. Copy your note before leaving.");
+    if (saved) {
+      setStatus(value ? "Saved in this tab." : "Note cleared.");
+    } else {
+      setStatus("Storage unavailable. Changes will be lost on reload.");
+    }
   }
 
   return (
@@ -33,9 +38,38 @@ export function CookingNotes({ sessionKey }: { sessionKey: string }) {
         maxLength={2000}
         placeholder="Substitutions, timing, or changes for next time"
         value={note}
-        onChange={(event) => updateNote(event.target.value)}
+        onChange={(event) => {
+          setPrevious("");
+          updateNote(event.target.value);
+        }}
       />
-      <p role="status" className="text-xs text-charcoal">{status}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p role="status" className="text-charcoal">{status}</p>
+        {note && (
+          <button
+            type="button"
+            className="cursor-pointer text-danger underline"
+            onClick={() => {
+              setPrevious(note);
+              updateNote("");
+            }}
+          >
+            Clear note
+          </button>
+        )}
+        {previous && (
+          <button
+            type="button"
+            className="cursor-pointer underline"
+            onClick={() => {
+              updateNote(previous);
+              setPrevious("");
+            }}
+          >
+            Undo clear
+          </button>
+        )}
+      </div>
     </section>
   );
 }

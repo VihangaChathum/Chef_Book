@@ -77,6 +77,15 @@ function RecipeList({ storageKey, title }: { storageKey: string; title: string }
           </li>
         ))}
       </ul>
+      {storageKey === RECENT && (
+        <button
+          type="button"
+          className="mt-2 cursor-pointer text-sm font-semibold text-danger underline"
+          onClick={() => setError(!storeLinks(RECENT, []))}
+        >
+          Clear viewing history
+        </button>
+      )}
       {error && <p role="alert">Unable to update this list.</p>}
     </details>
   );

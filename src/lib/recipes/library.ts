@@ -5,6 +5,7 @@ export interface RecipeLink {
   title: string;
 }
 
+export const RECENT = "chef-book:recent";
 export const BOOKMARKS = "chef-book:bookmarks";
 export const LIBRARY_CHANGED = "chef-book-library-changed";
 
@@ -29,4 +30,26 @@ export function storeLinks(key: string, links: RecipeLink[]) {
   if (!saveProgress(key, links.length ? links : null)) return false;
   window.dispatchEvent(new Event(LIBRARY_CHANGED));
   return true;
+}
+
+export function recentVisits(links: RecipeLink[], recipe: RecipeLink) {
+  const { id, title } = recipe;
+  return [{ id, title }, ...links.filter((item) => item.id !== id)].slice(0, 10);
+}
+
+export function recordVisit(recipe: RecipeLink & { is_published: boolean }) {
+  const recent = loadLinks(RECENT);
+  if (recipe.is_published) {
+    storeLinks(RECENT, recentVisits(recent, recipe));
+  } else {
+    forgetRecipe(recipe.id);
+  }
+}
+
+export function forgetRecipe(id: string) {
+  for (const key of [BOOKMARKS, RECENT]) {
+    const links = loadLinks(key);
+    const remaining = links.filter((link) => link.id !== id);
+    if (remaining.length !== links.length) storeLinks(key, remaining);
+  }
 }

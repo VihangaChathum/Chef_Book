@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, CardContent, Container } from "@/components/ui";
 import { recipeText } from "@/lib/recipes/recipeText";
+import { recordVisit, forgetRecipe } from "@/lib/recipes/library";
 import { BookmarkButton } from "./RecipeLibrary";
 import { CookingNotes } from "./CookingNotes";
 import { KitchenTimer } from "./KitchenTimer";
@@ -76,6 +77,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
         }
 
         if (active) {
+          recordVisit(recipePayload.recipe);
           setRecipe(recipePayload.recipe);
           setCurrentUserId(userId);
         }
@@ -126,6 +128,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
         setErrorMessage(payload.error ?? "Failed to delete recipe.");
         return;
       }
+      forgetRecipe(recipe.id);
       router.push("/my-recipes");
       router.refresh();
     } catch {

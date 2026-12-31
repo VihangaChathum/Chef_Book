@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui";
 import {
-  BOOKMARKS, LIBRARY_CHANGED, loadLinks, storeLinks, type RecipeLink,
+  BOOKMARKS, RECENT, LIBRARY_CHANGED, loadLinks, storeLinks, type RecipeLink,
 } from "@/lib/recipes/library";
 
 function subscribe(refresh: () => void) {
@@ -36,7 +36,12 @@ export function BookmarkButton({ id, title }: RecipeLink) {
 }
 
 export function RecipeLibrary() {
-  return <RecipeList storageKey={BOOKMARKS} title="Bookmarks" />;
+  return (
+    <div className="grid items-start gap-3 empty:hidden sm:grid-cols-2">
+      <RecipeList storageKey={BOOKMARKS} title="Bookmarks" />
+      <RecipeList storageKey={RECENT} title="Recently viewed" />
+    </div>
+  );
 }
 
 function RecipeList({ storageKey, title }: { storageKey: string; title: string }) {
@@ -64,7 +69,7 @@ function RecipeList({ storageKey, title }: { storageKey: string; title: string }
             <button
               type="button"
               className="cursor-pointer text-sm text-charcoal underline"
-              aria-label={`Remove ${title} from bookmarks`}
+              aria-label={`Remove ${title} from ${storageKey === BOOKMARKS ? "bookmarks" : "history"}`}
               onClick={() => setError(!storeLinks(storageKey, links.filter((link) => link.id !== id)))}
             >
               Remove

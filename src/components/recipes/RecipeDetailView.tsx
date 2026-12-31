@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, CardContent, Container } from "@/components/ui";
 import { recipeText } from "@/lib/recipes/recipeText";
+import { BookmarkButton } from "./RecipeLibrary";
 import { CookingNotes } from "./CookingNotes";
 import { KitchenTimer } from "./KitchenTimer";
 import { CookingSteps } from "./CookingSteps";
@@ -246,6 +247,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
           </a>
           {recipe.is_published && (
             <>
+              <BookmarkButton key={recipe.id} id={recipe.id} title={recipe.title} />
               <Button size="sm" variant="outline" onClick={() => shareRecipe(recipe.id, recipe.title)}>
                 Share recipe
               </Button>

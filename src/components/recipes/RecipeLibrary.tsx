@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui";
 import {
   BOOKMARKS, LIBRARY_CHANGED, loadLinks, storeLinks, type RecipeLink,
@@ -31,5 +32,47 @@ export function BookmarkButton({ id, title }: RecipeLink) {
       </Button>
       {error && <p role="alert">Unable to update bookmarks in this tab.</p>}
     </>
+  );
+}
+
+export function RecipeLibrary() {
+  return <RecipeList storageKey={BOOKMARKS} title="Bookmarks" />;
+}
+
+function RecipeList({ storageKey, title }: { storageKey: string; title: string }) {
+  const [error, setError] = useState(false);
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    () => JSON.stringify(loadLinks(storageKey)),
+    () => "[]",
+  );
+  const links: RecipeLink[] = JSON.parse(snapshot);
+  if (!links.length) return null;
+
+  return (
+    <details className="rounded-xl border border-sand bg-surface px-4 py-3">
+      <summary className="cursor-pointer font-semibold">
+        {title} ({links.length})
+      </summary>
+      <p className="mt-2 text-xs text-charcoal">Saved in this tab only.</p>
+      <ul className="mt-2 divide-y divide-sand">
+        {links.map(({ id, title }) => (
+          <li key={id} className="flex items-center justify-between gap-3 py-2">
+            <Link className="min-w-0 break-words font-medium hover:underline" href={`/recipes/${id}`}>
+              {title}
+            </Link>
+            <button
+              type="button"
+              className="cursor-pointer text-sm text-charcoal underline"
+              aria-label={`Remove ${title} from bookmarks`}
+              onClick={() => setError(!storeLinks(storageKey, links.filter((link) => link.id !== id)))}
+            >
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error && <p role="alert">Unable to update this list.</p>}
+    </details>
   );
 }

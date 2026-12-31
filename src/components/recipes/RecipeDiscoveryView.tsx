@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Alert, Button, Container } from "@/components/ui";
 import type { RecipeWithAuthor } from "@/types/database";
 import { parseRecipeListQuery } from "@/lib/recipes/validation";
+import { RecipeLibrary } from "./RecipeLibrary";
 import { RecipeResults } from "./RecipeResults";
 import { RecipeFilters, type RecipeFilterValues } from "./RecipeFilters";
 import { RecipePagination } from "./RecipePagination";
@@ -153,6 +154,8 @@ export function RecipeDiscoveryView() {
             </Button>
           </Link>
         </div>
+
+        <RecipeLibrary />
 
         <RecipeFilters
           values={filters}

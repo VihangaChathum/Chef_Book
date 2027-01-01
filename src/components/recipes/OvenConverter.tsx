@@ -1,0 +1,34 @@
+"use client";
+
+import { useState } from "react";
+import { convertOven, type OvenUnit } from "@/lib/recipes/oven";
+
+export function OvenConverter() {
+  const [value, setValue] = useState("180");
+  const [unit, setUnit] = useState<OvenUnit>("C");
+  const other = unit === "C" ? "F" : "C";
+  const result = convertOven(value, unit);
+  const [min, max] = unit === "C" ? [0, 500] : [32, 932];
+
+  return (
+    <details className="rounded-2xl border border-sand bg-surface p-4 print:hidden">
+      <summary className="cursor-pointer font-semibold">Oven temperature converter</summary>
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <label>
+          Temperature
+          <input type="number" step="any" min={min} max={max} value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="ml-2 w-24 rounded-lg border border-sand bg-surface p-2" />
+        </label>
+        <select aria-label="Input unit" value={unit} onChange={(e) => setUnit(e.target.value as OvenUnit)}
+          className="rounded-lg border border-sand bg-surface p-2">
+          <option value="C">°C</option>
+          <option value="F">°F</option>
+        </select>
+        <output className="font-semibold tabular-nums">
+          {result === null ? `Enter ${min}–${max} °${unit}` : `${result} °${other}`}
+        </output>
+      </div>
+    </details>
+  );
+}

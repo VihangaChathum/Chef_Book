@@ -8,6 +8,7 @@ import { recipeText } from "@/lib/recipes/recipeText";
 import { recordVisit, forgetRecipe } from "@/lib/recipes/library";
 import { BookmarkButton } from "./RecipeLibrary";
 import { CookingNotes } from "./CookingNotes";
+import { ServingPlanner } from "./ServingPlanner";
 import { KitchenTimer } from "./KitchenTimer";
 import { CookingSteps } from "./CookingSteps";
 import { IngredientList } from "./IngredientList";
@@ -353,6 +354,7 @@ export function RecipeDetailView({ recipeId }: RecipeDetailViewProps) {
           </div>
         </header>
 
+        <ServingPlanner key={sessionKey + ":plan"} sessionKey={sessionKey} prep={recipe.prep_time_minutes} cook={recipe.cook_time_minutes} />
         <KitchenTimer key={sessionKey} sessionKey={sessionKey} minutes={recipe.cook_time_minutes} />
 
         {/* Ingredients & Instructions */}

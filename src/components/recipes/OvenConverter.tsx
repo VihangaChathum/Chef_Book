@@ -10,6 +10,12 @@ export function OvenConverter() {
   const result = convertOven(value, unit);
   const [min, max] = unit === "C" ? [0, 500] : [32, 932];
 
+  function swap() {
+    if (result === null) return;
+    setUnit(other);
+    setValue(String(result));
+  }
+
   return (
     <details className="rounded-2xl border border-sand bg-surface p-4 print:hidden">
       <summary className="cursor-pointer font-semibold">Oven temperature converter</summary>
@@ -28,6 +34,10 @@ export function OvenConverter() {
         <output className="font-semibold tabular-nums">
           {result === null ? `Enter ${min}–${max} °${unit}` : `${result} °${other}`}
         </output>
+        <button type="button" disabled={result === null} onClick={swap}
+          className="cursor-pointer py-2 underline disabled:cursor-default disabled:opacity-50">
+          Swap units
+        </button>
       </div>
     </details>
   );

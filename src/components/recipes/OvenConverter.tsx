@@ -39,6 +39,14 @@ export function OvenConverter() {
           Swap units
         </button>
       </div>
+      <div role="group" aria-label="Common oven settings" className="mt-3 flex flex-wrap gap-2">
+        {(unit === "C" ? [160, 180, 200, 220] : [325, 350, 400, 425]).map((degrees) => (
+          <button key={degrees} type="button" onClick={() => setValue(String(degrees))}
+            className="cursor-pointer rounded-lg border border-sand px-3 py-2 text-sm hover:underline">
+            {degrees} °{unit}
+          </button>
+        ))}
+      </div>
     </details>
   );
 }

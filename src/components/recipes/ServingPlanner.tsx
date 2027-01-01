@@ -1,19 +1,31 @@
 "use client";
 
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import { readProgress, saveProgress } from "@/lib/recipes/cookingSession";
 import { servingPlan } from "@/lib/recipes/servingPlan";
 
 type Props = {
+  sessionKey: string;
   prep: number | null;
   cook: number | null;
 };
 
-export function ServingPlanner({ prep, cook }: Props) {
-  const [target, setTarget] = useState("");
-  const [preparation, setPreparation] = useState(String(prep ?? ""));
-  const [cooking, setCooking] = useState(String(cook ?? ""));
+export function ServingPlanner({ prep, cook, sessionKey }: Props) {
+  const key = sessionKey + ":serving-plan";
+  const [saved] = useState(() => {
+    const data = readProgress(key);
+    return Array.isArray(data) && data.length === 3 && data.every((v) => typeof v === "string")
+      ? data as string[] : null;
+  });
+  const [target, setTarget] = useState(saved?.[0] ?? "");
+  const [preparation, setPreparation] = useState(saved?.[1] ?? String(prep ?? ""));
+  const [cooking, setCooking] = useState(saved?.[2] ?? String(cook ?? ""));
   const plan = servingPlan(target, preparation, cooking);
+
+  useEffect(() => {
+    const reset = !target && preparation === String(prep ?? "") && cooking === String(cook ?? "");
+    saveProgress(key, reset ? null : [target, preparation, cooking]);
+  }, [key, target, preparation, cooking, prep, cook]);
 
   return (
     <details className="rounded-2xl border border-sand bg-surface p-4 print:hidden">
